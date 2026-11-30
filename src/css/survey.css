@@ -3,7 +3,7 @@
   border: 1px solid #ddd;
   border-radius: 8px;
   padding: 12px;
-  font-family: 'Public Sans', sans-serif;
+  font-family: 'Lexend', sans-serif;
 }
 
 .sq-header {
@@ -137,6 +137,29 @@
     flex: 1;
     font-size: 16px;
     font-weight: 600;
+}
+
+/* partial-scope badge */
+.sq-scope {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2d6f74;
+  background: #ebf7f7;
+  border-radius: 10px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+/* where-the-answer-went note */
+.sq-notice {
+  margin: 0 1rem 0.75rem;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: #2d6f74;
+  background: #ebf7f7;
+  border-left: 3px solid #2d6f74;
+  border-radius: 4px;
 }
 
 .sq-chevron {

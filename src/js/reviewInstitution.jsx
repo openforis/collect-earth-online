@@ -15,7 +15,6 @@ import { safeLength } from "./utils/sequence";
 
 import '../css/institution.css';
 
-
 export const ReviewInstitution = ({ institutionId, userId }) => {
   const [state, setState] = useAtom(institutionPageAtom);
   const setIsAdmin = (isAdmin) => setState((s) => ({ ...s, isAdmin }));
@@ -482,13 +481,14 @@ export const InstitutionDescription = () => {
   const [state] = useAtom(institutionPageAtom);
   const institution = state?.institutionDetails || {};
   if (!institution?.description) return null;
+  const cleanUrl = institution?.url.match(/^https?:\/\//i) ? institution?.url : `http://${institution?.url}`;
 
   return (
     <div className="inst-desc-container">
       <div className="inst-desc-box">
         <div className="inst-desc-title">
           <span style={{textDecorationLine: 'underline', cursor: 'pointer'}}
-                onClick={()=>window.open(institution?.url)}
+               onClick={()=>window.open(cleanUrl)}
           >{institution?.name}</span>
         </div>
 
@@ -504,7 +504,7 @@ export const InstitutionDescription = () => {
         <p className="inst-desc-text">{institution.description}</p>
         <p className="inst-desc-text">Instititution Page: <span style={
           {textDecorationLine: 'underline', cursor: 'pointer'}
-        }onClick={()=>window.open(institution?.url)
+        }onClick={()=>window.open(cleanUrl)
                  }>{institution?.url}</span></p>
       </div>
     </div>
@@ -552,32 +552,32 @@ export const SidebarTabs = ({
       .catch(() => {
         console.error("Error deleting the institution");
       });
-  }
+  };
 
   const onSaveInstitution = (params) => {
     onUpdateInstitution(params);
     setShowUpdateInstitution(false);
-  }
+  };
 
   const onCloseEditInstitution = () => {
     setShowUpdateInstitution(false);
-  }
+  };
 
   const onDeleteInstitution = () => {
     archiveInstitution();
     setShowDeleteInstitution(false);
-  }
+  };
   
   const onCloseDeleteInstitution = () => {
     setShowDeleteInstitution(false);
-  }
+  };
 
 
   return (
     <div className="sidebar-tabs" style={{left: '100px'}}>
       <div className="sidebar-header">
         <div className="sidebar-header-left">
-          <SvgIcon icon="folder" size="1.2rem" />
+          <SvgIcon icon="folder" size="1.2rem" color="var(--Navy-Teal)"/>
           <span className="sidebar-title">{institutionName}</span>
         </div>
 
@@ -651,7 +651,8 @@ export const SidebarTabs = ({
             </div>
 
             {tab.badge > 0 && (
-              <span className="sidebar-badge">{tab.badge}</span>
+              <span className="sidebar-badge"
+                    style={{backgroundColor:"var(--Navy-Teal)"}}>{tab.badge}</span>
             )}
           </button>
         );
