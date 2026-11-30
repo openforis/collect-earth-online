@@ -1357,9 +1357,13 @@
                (let [sample-csv (dump-project-raw-data! {:params {:projectId project-id}})]
                  (spit (str folder project-id "-samples.csv")
                        (:body sample-csv))))
+   ;; Each project gets its own folder, since create-shape-files clears its
+   ;; plot/sample folders and would wipe the previous project's shape files.
    "shape"   (fn [project-id folder]
-               (external-file/create-shape-files folder "plot" project-id)
-               (external-file/create-shape-files folder "sample" project-id))})
+               (let [project-folder (str folder project-id "/")]
+                 (.mkdirs (io/file project-folder))
+                 (external-file/create-shape-files project-folder "plot" project-id)
+                 (external-file/create-shape-files project-folder "sample" project-id)))})
 
 (defn download-projects-bulk
   [{:keys [params]}]
@@ -1384,13 +1388,15 @@
       (data-response "One or more projects do not belong to this institution." {:status 403})
 
       :else
-      (if-let [zip-file (external-file/bulk-download-zip institution-id
-                                                         project-ids
-                                                         file-types
-                                                         file-types-actions)]
-        {:headers {"Content-Type"        "application/zip"
-                   "Content-Disposition" (str "attachment; filename=files.zip")}
-         :body    (io/file zip-file)
-         :status  200}
+      (if-let [download (some-> (external-file/bulk-download-file institution-id
+                                                                  project-ids
+                                                                  file-types
+                                                                  file-types-actions)
+                                (io/file))]
+        (let [file-name (.getName ^java.io.File download)]
+          {:headers {"Content-Type"        (if (str/ends-with? file-name ".csv") "text/csv" "application/zip")
+                     "Content-Disposition" (str "attachment; filename=" file-name)}
+           :body    download
+           :status  200})
         {:status 500
          :body   "Error generating shape files."}))))
