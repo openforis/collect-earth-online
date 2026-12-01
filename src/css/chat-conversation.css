@@ -1,0 +1,73 @@
+/* Styles inside Deep Chat's shadow root (src/js/components/ChatWidget.jsx).
+   Page CSS can't reach in there, so this file is imported as a string (?inline) and handed to
+   Deep Chat's auxiliaryStyle. The colors.css palette variables still work here because CSS custom
+   properties inherit into shadow roots. */
+
+/* Message bubbles */
+.user-message-text {
+  color: var(--Primary-White);
+  background-color: var(--Navy-Teal);
+}
+
+.ai-message-text {
+  color: var(--Primary-Black);
+  background-color: var(--Primary-Light-Teal);
+}
+
+/* Link-card messages (chatAdapter.js linkCardHtml) sit on the panel without a bubble. */
+.message-bubble.html-message {
+  padding: 0;
+  background-color: transparent;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--Navy-Teal);
+}
+
+a:hover {
+  color: var(--LightBlue);
+}
+
+/* Source link cards */
+.ceo-chat-link {
+  display: flex;
+  max-width: 280px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: var(--Primary-White);
+  border: 1px solid var(--Primary-Light-Teal);
+  border-radius: 8px;
+}
+
+.ceo-chat-link:hover,
+.ceo-chat-link:focus {
+  color: inherit;
+  border-color: var(--Navy-Teal);
+}
+
+.ceo-chat-link-image {
+  width: 80px;
+  flex-shrink: 0;
+  object-fit: cover;
+  background: var(--Primary-Light-Teal);
+}
+
+.ceo-chat-link-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.ceo-chat-link-text strong,
+.ceo-chat-link-text small {
+  color: var(--Navy-Teal);
+}

@@ -1,10 +1,13 @@
-/* Floating help chat (src/js/components/ChatWidget.jsx) */
+@import "./colors.css";
+
+/* Floating help chat (src/js/components/ChatWidget.jsx).
+   Styles inside the conversation itself live in chat-conversation.css. */
 
 .ceo-chat {
   --ceo-chat-right: 24px;
   --ceo-chat-bottom: 24px;
-  --ceo-chat-green: #1F7067;
-  --ceo-chat-green-hover: #185a53;
+  /* The widget's only font definition; everything inside, Deep Chat included, inherits it. */
+  font-family: "Public Sans", sans-serif;
 }
 
 /* Sits above bottom bars and the Mapbox logo (home, collection, project wizard). */
@@ -28,23 +31,22 @@
   width: 56px;
   height: 56px;
   padding: 0;
-  color: #fff;
-  background: var(--ceo-chat-green);
+  color: var(--Primary-White);
+  background: var(--Navy-Teal);
   border: 0;
   border-radius: 50%;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   cursor: pointer;
-  transition: background-color 0.15s, transform 0.15s;
+  transition: transform 0.15s;
 }
 
 .ceo-chat-launcher:hover {
-  background: var(--ceo-chat-green-hover);
   transform: scale(1.05);
 }
 
 .ceo-chat-launcher:focus-visible,
 .ceo-chat-close:focus-visible {
-  outline: 3px solid #A0CAC6;
+  outline: 3px solid var(--Primary-Highlight-Teal);
   outline-offset: 2px;
 }
 
@@ -56,7 +58,7 @@
   height: 560px;
   max-height: calc(100vh - var(--ceo-chat-bottom) - 100px);
   overflow: hidden;
-  background: #fff;
+  background: var(--Primary-White);
   border-radius: 12px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
 }
@@ -71,13 +73,16 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 12px 12px 16px;
-  color: #fff;
+  color: var(--Primary-White);
   text-align: left;
-  background: var(--ceo-chat-green);
+  background: var(--Navy-Teal);
 }
 
 .ceo-chat-header h2 {
   margin: 0;
+  /* custom.css sets a font and centering on h1-h3 directly, which would beat inheriting them. */
+  font-family: inherit;
+  text-align: inherit;
   font-size: 1.05rem;
   font-weight: 600;
 }
@@ -91,7 +96,7 @@
 .ceo-chat-close {
   display: flex;
   padding: 4px;
-  color: #fff;
+  color: var(--Primary-White);
   background: none;
   border: 0;
   border-radius: 4px;
@@ -103,15 +108,20 @@
   min-height: 0;
 }
 
+/* Overrides Deep Chat's own defaults, which sit on its :host. */
 .ceo-chat-body deep-chat {
   display: block;
+  width: 100%;
   height: 100%;
+  border: none;
+  font-size: 0.95rem;
+  background-color: var(--Primary-White);
 }
 
 .ceo-chat-loading {
   margin: 0;
   padding: 16px;
-  color: #767575;
+  color: var(--Navy-Teal);
 }
 
 /* Phones: the open chat fills the screen. */

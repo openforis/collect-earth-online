@@ -1,42 +1,16 @@
 import React, { Suspense, lazy, memo, useEffect, useRef } from "react";
-import { useAtom } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import "../../css/chat-widget.css";
-import { CHAT_HIDDEN_PREFERENCE, chatWidgetAtom } from "../state/chatWidget";
+import conversationCss from "../../css/chat-conversation.css?inline";
+import SvgIcon from "./svg/SvgIcon";
+import { chatHiddenAtom, chatWidgetAtom } from "../state/chatWidget";
 import { CHAT_ERROR_MESSAGE, CHAT_STATUS_ENDPOINT, askAssistant } from "../utils/chatAdapter";
-import { setPreference } from "../utils/preferences";
 
 // Deep Chat is large, so it only loads the first time the chat is opened.
 const DeepChat = lazy(() => import("deep-chat-react").then((m) => ({ default: m.DeepChat })));
 
-// Deep Chat renders in a shadow root that page CSS can't reach.
-const SHADOW_CSS = `
-  img { max-width: 100%; height: auto; }
-  a { color: #1F7067; }
-  .ceo-chat-link { display: flex; max-width: 280px; overflow: hidden; color: inherit; text-decoration: none;
-    background: #fff; border: 1px solid #E1E1E1; border-radius: 8px; }
-  .ceo-chat-link:hover, .ceo-chat-link:focus { border-color: #1F7067; }
-  .ceo-chat-link-image { width: 80px; flex-shrink: 0; object-fit: cover; background: #E9F1F0; }
-  .ceo-chat-link-text { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; font-size: 13px; line-height: 1.35; }
-  .ceo-chat-link-text strong { color: #1F7067; }
-  .ceo-chat-link-text small { color: #767575; }
-`;
-
-const CHAT_STYLE = {
-  width: "100%",
-  height: "100%",
-  border: "none",
-  borderRadius: 0,
-  fontFamily: "'Public Sans', sans-serif",
-  fontSize: "0.95rem",
-};
-
-const MESSAGE_STYLES = {
-  default: {
-    user: { bubble: { backgroundColor: "#1F7067", color: "#fff" } },
-    ai: { bubble: { backgroundColor: "#E9F1F0", color: "#212529" } },
-  },
-  html: { shared: { bubble: { backgroundColor: "transparent", padding: 0 } } },
-};
+// Deep Chat adds a Google Fonts link for Inter to the page unless this inline style names a font.
+const CHAT_STYLE = { fontFamily: "inherit" };
 
 // resets the conversation whenever it re-renders.
 const CONNECT = { handler: askAssistant };
@@ -51,11 +25,10 @@ const ChatConversation = memo(({ chatRef }) => (
   <Suspense fallback={<p className="ceo-chat-loading">Loading…</p>}>
     <DeepChat
       ref={chatRef}
-      auxiliaryStyle={SHADOW_CSS}
+      auxiliaryStyle={conversationCss}
       connect={CONNECT}
       errorMessages={ERROR_MESSAGES}
       introMessage={INTRO_MESSAGE}
-      messageStyles={MESSAGE_STYLES}
       onComponentRender={focusInput}
       style={CHAT_STYLE}
       textInput={TEXT_INPUT}
@@ -63,20 +36,9 @@ const ChatConversation = memo(({ chatRef }) => (
   </Suspense>
 ));
 
-const ChatIcon = () => (
-  <svg aria-hidden="true" fill="currentColor" height="26" viewBox="0 0 24 24" width="26">
-    <path d="M12 3C6.48 3 2 6.92 2 11.75c0 2.48 1.18 4.72 3.08 6.31-.17 1.27-.73 2.62-1.86 3.69a.5.5 0 0 0 .37.86c2.03-.06 3.64-.83 4.78-1.68 1.13.33 2.35.52 3.63.52 5.52 0 10-3.92 10-8.75S17.52 3 12 3Zm-4.5 10a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm4.5 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm4.5 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z" />
-  </svg>
-);
-
-const CloseIcon = ({ size = 22 }) => (
-  <svg aria-hidden="true" fill="none" height={size} stroke="currentColor" strokeLinecap="round" strokeWidth="2.2" viewBox="0 0 24 24" width={size}>
-    <path d="M6 6l12 12M18 6L6 18" />
-  </svg>
-);
-
 const ChatWidget = ({ placement }) => {
-  const [{ enabled, hidden, open, loaded }, setState] = useAtom(chatWidgetAtom);
+  const [{ enabled, open, loaded }, setState] = useAtom(chatWidgetAtom);
+  const hidden = useAtomValue(chatHiddenAtom);
   const launcherRef = useRef(null);
   const chatRef = useRef(null);
 
@@ -117,7 +79,7 @@ const ChatWidget = ({ placement }) => {
             <p>Answers from the Collect Earth Online docs and blog</p>
           </div>
           <button aria-label="Close chat" className="ceo-chat-close" onClick={closeChat} type="button">
-            <CloseIcon size={20} />
+            <SvgIcon icon="close" size="1.25rem" />
           </button>
         </header>
         <div className="ceo-chat-body">
@@ -133,7 +95,7 @@ const ChatWidget = ({ placement }) => {
         onClick={open ? closeChat : openChat}
         type="button"
       >
-        {open ? <CloseIcon /> : <ChatIcon />}
+        {open ? <SvgIcon icon="close" size="1.5rem" /> : <SvgIcon icon="chat" size="1.625rem" />}
       </button>
     </div>
   );
@@ -141,10 +103,11 @@ const ChatWidget = ({ placement }) => {
 
 // Navbar item that shows or hides the chat bubble on every page.
 export const ChatToggleNavItem = () => {
-  const [{ enabled, hidden }, setState] = useAtom(chatWidgetAtom);
+  const [{ enabled }, setState] = useAtom(chatWidgetAtom);
+  const [hidden, setHidden] = useAtom(chatHiddenAtom);
   const toggle = () => {
-    setPreference(CHAT_HIDDEN_PREFERENCE, !hidden);
-    setState((s) => ({ ...s, hidden: !hidden, open: false }));
+    setHidden(!hidden);
+    setState((s) => ({ ...s, open: false }));
   };
 
   return enabled && (
