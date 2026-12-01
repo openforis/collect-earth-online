@@ -1,8 +1,3 @@
-/* Styles inside Deep Chat's shadow root (src/js/components/ChatWidget.jsx).
-   Page CSS can't reach in there, so this file is imported as a string (?inline) and handed to
-   Deep Chat's auxiliaryStyle. The colors.css palette variables still work here because CSS custom
-   properties inherit into shadow roots. */
-
 /* Message bubbles */
 .user-message-text {
   color: var(--Primary-White);
