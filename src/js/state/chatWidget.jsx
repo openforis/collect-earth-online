@@ -1,11 +1,12 @@
-import { atom } from 'jotai';
-import { getPreference } from '../utils/preferences';
+import { atom } from "jotai";
+import { atomWithStorage } from "jotai/utils";
 
-export const CHAT_HIDDEN_PREFERENCE = "chat:hidden";
+export const chatHiddenAtom = atomWithStorage("ceo:chat:hidden", false, undefined, {
+  getOnInit: true,
+});
 
 export const chatWidgetAtom = atom({
   enabled: false,
-  hidden: getPreference(CHAT_HIDDEN_PREFERENCE) === "true", // set by the navbar's Show/Hide chatbot button
   open: false,
   loaded: false,
 });
