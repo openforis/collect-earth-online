@@ -163,7 +163,6 @@
     display: flex;
 
     /* Label/Top-level */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 700;
@@ -181,14 +180,12 @@
 
 .project-wizard-container {
     background-color: var(--Primary-Light-Teal);
-    font-family: "Lexend";
     /* height: 100vh; */
 }
 
 
 .hyperlink {
 color: var(--Navy-Teal);
-font-family: "Lexend";
 font-size: 14px;
 font-style: normal;
 font-weight: 500;
@@ -246,7 +243,6 @@ text-underline-position: from-font;
     font-feature-settings: 'liga' off, 'clig' off;
     flex: 1 0 0;
     /* Small Paragraph */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -291,7 +287,6 @@ text-underline-position: from-font;
     font-feature-settings: 'liga' off, 'clig' off;
 
     /* Standard Input Label/Small */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
@@ -363,7 +358,6 @@ text-underline-position: from-font;
     color: var(--Primary-Black);
 
     /* Label/Top-level */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 700;
@@ -401,7 +395,6 @@ text-underline-position: from-font;
     color: var(--Primary-White);
 
     /* Buttons/Light */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
@@ -455,7 +448,6 @@ text-underline-position: from-font;
     font-feature-settings: 'liga' off, 'clig' off;
 
     /* Label/xs */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;}
 
@@ -464,7 +456,6 @@ text-underline-position: from-font;
     font-feature-settings: 'liga' off, 'clig' off;
 
     /* Label/xs */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 600;

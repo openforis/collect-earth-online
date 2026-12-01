@@ -3,7 +3,6 @@
 #highlights-tab {
     height: 167vh ;
     width: 100%;
-    font-family: "Lexend";
     background-color: var(--Primary-Light-Teal) !important;
 }
 
@@ -36,7 +35,6 @@
 .header-link span {
     color: var(--Navy-Teal);
     text-align: justify;
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 600;
@@ -49,7 +47,6 @@
     font-feature-settings: 'liga' off, 'clig' off;
 
     /* Header/H4 */
-    font-family: "Lexend";
     font-size: 18px;
     font-style: normal;
     font-weight: 600;
@@ -61,7 +58,6 @@
     font-feature-settings: 'liga' off, 'clig' off;
 
     /* Paragraph/Small */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -114,7 +110,6 @@
     font-feature-settings: 'liga' off, 'clig' off;
 
     /* Paragraph/Small */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -126,7 +121,6 @@
     font-feature-settings: 'liga' off, 'clig' off;
 
     /* Header/H4 */
-    font-family: "Lexend";
     font-size: 18px;
     font-style: normal;
     font-weight: 600;
@@ -145,7 +139,6 @@
     cursor: pointer;
     color: var(--Navy-Teal);
     text-align: justify;
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 600;
@@ -212,7 +205,6 @@
     font-feature-settings: 'liga' off, 'clig' off;
 
     /* Paragraph/Small */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -242,7 +234,6 @@
 .blog-title span {
     color: var(--Primary-Black);
     font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "Lexend";
     font-size: 16px;
     font-style: normal;
     font-weight: 600;
@@ -259,7 +250,6 @@
     text-overflow: ellipsis;
 
     /* Paragraph/Small */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -293,7 +283,6 @@
 .tag span {
     color: var(--DarkGreen);
     font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "Lexend";
     font-size: 12px;
     font-style: normal;
     font-weight: 600;
@@ -364,7 +353,6 @@
     color: var(--Navy-Teal);
 
     /* Buttons/Light */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
@@ -393,7 +381,6 @@
     color: var(--Primary-White);
 
     /* Buttons/Light */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
@@ -416,7 +403,6 @@
 .project-title  {
     color: var(--Navy-Teal);
     font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "Lexend";
     font-size: 16px;
     font-style: normal;
     font-weight: 600;
@@ -433,7 +419,6 @@
 .project-attribution span {
     color: var(--Navy-Teal);
     font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 600;
@@ -460,7 +445,6 @@
     text-overflow: ellipsis;
 
     /* Paragraph/Small */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -479,7 +463,6 @@
     font-feature-settings: 'liga' off, 'clig' off;
 
     /* Link/Default */
-    font-family: "Lexend";
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
@@ -528,7 +511,6 @@ width: 100%;
 color: var(--Neutral-Md-Gray, #767575);
 
 /* Standard Input Label/Small */
-font-family: "Lexend";
 font-size: 14px;
 font-style: normal;
 font-weight: 500;
@@ -580,7 +562,6 @@ gap: 8px;}
 color: var(--Primary-White);
 
 /* Buttons/Light */
-font-family: "Lexend";
 font-size: 14px;
 font-style: normal;
 font-weight: 500;
@@ -598,7 +579,6 @@ color: var(--Navy-Teal);
 font-feature-settings: 'liga' off, 'clig' off;
 
 /* Label/xs */
-font-family: "Lexend";
 font-size: 14px;
 font-style: normal;
 font-weight: 600;

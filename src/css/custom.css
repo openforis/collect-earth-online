@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap');
 
 :root {
     --navbar-logo-height: 56px;
@@ -36,7 +36,6 @@
     border-collapse: collapse;
     border: 2px solid rgb(200, 200, 200);
     letter-spacing: 1px;
-    font-family: 'Lexend', sans-serif;
     font-size: 0.8rem;
     padding: 5px;
     text-align: center;
@@ -133,10 +132,21 @@
 /**************/
 /* Typography */
 /**************/
-h1,
-h2,
-h3 {
-    font-family: 'Lexend', sans-serif;
+/* Public Sans is CEO's only font. It is set once, on body, and everything inherits it, so don't
+   add font-family anywhere else. The second rule resets elements whose own stylesheets name
+   another font (Bootstrap, react-datepicker); the "body" prefix lets it win whatever order
+   those stylesheets load in. */
+body {
+    font-family: 'Public Sans', sans-serif;
+}
+body .tooltip,
+body .popover,
+body code,
+body kbd,
+body pre,
+body samp,
+body .react-datepicker {
+    font-family: inherit;
 }
 h1,
 h2 {
@@ -648,7 +658,6 @@ a.ol-popup-closer.close {
 }
 .ol-overlay-container .cTitle h1 {
     color: white;
-    font-family: 'Lexend', sans-serif;
     font-size: 1rem;
     padding: 0.6rem;
     margin-bottom: 0;
@@ -676,7 +685,6 @@ h2.header {
     background: var(--darkgreen);
     margin: 0 -15px 10px -15px;
     padding: 1rem;
-    font-family: 'Lexend', sans-serif;
     font-size: 1.1rem;
     font-weight: 500;
 }
@@ -698,7 +706,6 @@ h2.header {
 }
 .modal-title {
     font-size: 1rem;
-    font-family: 'Lexend', sans-serif;
     color: black;
 }
 .modal-footer {
@@ -920,7 +927,6 @@ input:checked + .switch-slider:before {
 
 body {
     /* margin-left: 1rem; */
-    font-family: 'Lexend', sans-serif;
     padding-top: var(--page-top);
     overflow-x: hidden;
 }

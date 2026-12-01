@@ -211,7 +211,8 @@ export default class GraphWidget extends React.Component {
   getChartOptions = (chartKey) => {
     const { widget } = this.props;
     return {
-      chart: { zoomType: "x" },
+      // Highcharts sets its own font on the chart unless told otherwise; inherit the page's.
+      chart: { zoomType: "x", style: { fontFamily: "inherit" } },
       title: { text: "" },
       subtitle: {
         text: document.ontouchstart

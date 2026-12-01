@@ -6,8 +6,6 @@
 .ceo-chat {
   --ceo-chat-right: 24px;
   --ceo-chat-bottom: 24px;
-  /* The widget's only font definition; everything inside, Deep Chat included, inherits it. */
-  font-family: "Public Sans", sans-serif;
 }
 
 /* Sits above bottom bars and the Mapbox logo (home, collection, project wizard). */
@@ -80,8 +78,7 @@
 
 .ceo-chat-header h2 {
   margin: 0;
-  /* custom.css sets a font and centering on h1-h3 directly, which would beat inheriting them. */
-  font-family: inherit;
+  /* custom.css centers h1 and h2. */
   text-align: inherit;
   font-size: 1.05rem;
   font-weight: 600;
