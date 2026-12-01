@@ -4,6 +4,7 @@ import alertIcon from "./alertIcon.svg";
 import calendarIcon from './calendarIcon.svg';
 import cancelIcon from "./cancelIcon.svg";
 import centerIcon from "./centerIcon.svg";
+import chatIcon from "./chatIcon.svg";
 import checkIcon from "./checkIcon.svg";
 import checkFilledIcon from "./checkFilledIcon.svg";
 import checkboxIcon from "./checkboxIcon.svg";
@@ -63,6 +64,7 @@ export const iconMap = {
   calendar: calendarIcon,
   cancel: cancelIcon,
   center: centerIcon,
+  chat: chatIcon,
   check: checkIcon,
   checkFilled: checkFilledIcon,
   checkboxChecked: checkboxIcon,
