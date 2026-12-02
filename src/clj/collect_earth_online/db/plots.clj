@@ -377,7 +377,7 @@
   [user-plot plot-id user-id
    confidence confidence-comment collection-start
    imagery-ids review-mode? project-type
-   used-kml used-geodash]
+   used-kml used-geodash]  
   (if user-plot
     (if (or  review-mode?
              (= project-type "simplified"))
@@ -433,26 +433,25 @@
         user-id            (if review-mode? current-user-id session-user-id)
         imagery-ids        (tc/clj->jsonb (:imageryIds params))
         ;; Creates drawn samples (no visibleId), once each.
+        translate-ids
+        (fn [acc {:keys [id visibleId sampleGeom]}]
+          (if visibleId acc
+              (let [geom      (tc/json->jsonb sampleGeom)
+                    sample-id (or (sql-primitive (call-sql "select_plot_sample_by_geom"
+                                                           {:log? false}
+                                                           plot-id
+                                                           geom))
+                                  (sql-primitive (call-sql "create_project_plot_sample"
+                                                           {:log? false}
+                                                           project-id
+                                                           plot-id
+                                                           geom)))]
+                (assoc acc (str id) (str sample-id)))))
         id-translation     (when new-plot-samples
                              (when (and (not review-mode?)
                                         (= project-type "regular"))
                                (call-sql "delete_user_plot_by_plot" project-id plot-id user-id))
-                             (reduce (fn [acc {:keys [id visibleId sampleGeom]}]
-                                       (if visibleId
-                                         acc
-                                         (let [geom      (tc/json->jsonb sampleGeom)
-                                               sample-id (or (sql-primitive (call-sql "select_plot_sample_by_geom"
-                                                                                      {:log? false}
-                                                                                      plot-id
-                                                                                      geom))
-                                                             (sql-primitive (call-sql "create_project_plot_sample"
-                                                                                      {:log? false}
-                                                                                      project-id
-                                                                                      plot-id
-                                                                                      geom)))]
-                                           (assoc acc (str id) (str sample-id)))))
-                                     {}
-                                     new-plot-samples))
+                             (reduce translate-ids {} new-plot-samples))
         user-plot         (sql-primitive (call-sql "get_user_plot" plot-id user-id))]
     (if (some seq (vals user-samples))
       (let [user-plot-id (sql-primitive
@@ -469,6 +468,13 @@
                                              project-type
                                              used-kml
                                              used-geodash))]
+        (when review-mode?
+          (do
+            (println "!!!!!!!!!!!!!!!!11 \n")
+            (println "user-plot-id" user-plot-id)
+            (println "plot-id" plot-id)
+            (println "user-samples" )
+            (println "\n!!!!!!!!!!!!!!!!!!!!!!!\n")))
         (call-sql "upsert_user_samples"
                   user-plot-id
                   plot-id
@@ -480,17 +486,17 @@
     (data-response "")))
 
 (defn add-user-samples
-  "{:params {:projectId :int-str
-             :plotId :int-str
-             :currentUserId :int-str?
-             :inReviewMode :bool
-             :confidence :int-str?
-             :confidenceComment :string
-             :collectionStart :long-str
-             :userSamples {}
-             :projectType ['simplified' 'regular]
-             :imageryIds :jsonb}
-    :session {:userId :int-str?}}"
+  "{:params {:projectId          :int-str
+             :plotId             :int-str
+             :currentUserId      :int-str?
+             :inReviewMode       :bool
+             :confidence         :int-str?
+             :confidenceComment  :string
+             :collectionStart    :long-str
+             :userSamples        {}
+             :projectType        ['simplified' 'regular]
+             :imageryIds         :jsonb}
+    :session {:userId            :int-str?}}"
   [{:keys [params] :as request}]
   (if (plot-in-project? (tc/val->int (:plotId params))
                         (tc/val->int (:projectId params)))

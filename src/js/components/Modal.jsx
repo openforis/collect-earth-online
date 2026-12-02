@@ -51,7 +51,7 @@ export default function Modal({
             {typeof onConfirm === "function" && (
               <button
                 className={`btn btn-sm ${danger ? "btn-danger" : ""}`}
-                style={{backgroundColor: "#2d6f74",
+                style={{backgroundColor: "var(--Navy-Teal)",
                         color: "#fff"}}
                 onClick={onConfirm}
                 disabled={confirmDisabled}

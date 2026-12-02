@@ -78,7 +78,7 @@ export function LogOutButton({ userName, uri }) {
   ) : (
     <>
       <li className="nav-item my-auto" id="username">
-        <span style={{color: "var(--Primary-White)"}}
+        <span style={{color: "var(--Navy-Teal)"}}
               className="nav-link disabled">{userName}</span>
       </li>
       <button className="btn btn-outline-red btn-sm" onClick={logout} type="button">
@@ -321,7 +321,9 @@ export function NavTopBar ({version, userName, userId, children}) {
         className="navbar navbar-expand-lg navbar-light fixed-top py-0"
         id="main-nav"
         ref={navRef}
-        style={{ backgroundColor: "var(--Primary-LightTeal)", borderBottom: "1px solid black" }}
+        style={{ backgroundColor: "var(--Primary-White)",
+                 //backgroundColo: "var(--Navy-Teal)"
+                 borderBottom: "1px solid black" }}
       >
         <a className="navbar-brand pt-1 pb-1" href="/home">
           <div className="d-flex flex-column align-items-center justify-content-center">
@@ -360,7 +362,9 @@ export function NavTopBar ({version, userName, userId, children}) {
                 className={"nav-item" + (page === "CEO" && uri === "/home" && " active")}
               >
                 <a className="nav-link" href={link}
-                   style={{color: "var(--Primary-White)"}}>
+                   style={{color: "var(--Navy-Teal)"
+                           //color: "var(--Primary-White)"
+                          }}>
                   {page}
                 </a>
               </li>
@@ -368,7 +372,7 @@ export function NavTopBar ({version, userName, userId, children}) {
             {!loggedOut && (
               <li className={"nav-item" + (uri === "/account" && " active")}>
                 <a className="nav-link" href={"/account?accountId=" + userId}
-                   style={{color: "var(--Primary-White)"}}>
+                   style={{color: "var(--Navy-Teal)"}}>
                   Account
                 </a>
               </li>

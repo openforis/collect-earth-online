@@ -171,7 +171,7 @@ export const BoundaryStep = ({ imageryList = [] }) => {
                   <a href="https://collect-earth-online-doc.readthedocs.io/en/latest/project/plotsample.html" target="_blank"> Learn more</a>
                 </p>
 
-                <label className="text-label-sm" style={{ marginBottom: '8px', fontWeight: 'bold' }}>
+                <label className="text-label-sm" style={{ color: "var(--Navy-Teal)", marginBottom: '8px', fontWeight: 'bold' }}>
                   UPLOAD <span style={{ color: 'red' }}>*</span>
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
