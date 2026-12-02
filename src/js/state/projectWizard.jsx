@@ -1446,15 +1446,6 @@ regEvent(event_ids.questions.updateAnswer, ({ draftDb }, qId, aId, field, value)
   };
 });
 
-regEvent(event_ids.questions.moveQuestion, ({ draftDb }, id, targetQ, nextId, nextQ) => {
-  const questions = draftDb[sub_ids.questions.questions];
-  const currentQ = questions[id] || questions[String(id)] || questions[Number(id)];
-  const targetNextQ = questions[nextId] || questions[String(nextId)] || questions[Number(nextId)];
-
-  if (currentQ) currentQ.cardOrder = nextQ.cardOrder;
-  if (targetNextQ) targetNextQ.cardOrder = targetQ.cardOrder;
-});
-
 regEvent(event_ids.questions.removeQuestion, ({ draftDb }, qId, cascadeDelete) => {
   const next = cascadeDelete(
     { questions: current(draftDb['questions']), rules: current(draftDb['rules']) }, qId);
@@ -1462,8 +1453,10 @@ regEvent(event_ids.questions.removeQuestion, ({ draftDb }, qId, cascadeDelete) =
   draftDb['rules'] = next.rules;
 });
 
-regEvent(event_ids.questions.moveQuestion, ({ draftDb }, id, direction) => {
-  draftDb['questions'] = moveQuestion(current(draftDb['questions']), id, direction);
+// `move` is SurveyQuestionsStep's moveQuestion, passed in like removeQuestion's cascade
+// (importing it here would make the two modules import each other).
+regEvent(event_ids.questions.moveQuestion, ({ draftDb }, id, direction, move) => {
+  draftDb['questions'] = move(current(draftDb['questions']), id, direction);
 });
 
 // RULES EVENTS
