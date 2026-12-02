@@ -247,7 +247,8 @@ export function SurveyQuestions ({
           ([id, q]) => ({ id: Number(id), ...q })
         )
         .filter(q => q.parentQuestionId === parentId && !q.hideQuestion)
-        .sort((a, b) => (a.cardOrder ?? 1e9) - (b.cardOrder ?? 1e9));
+        // The project wizard keeps child order in siblingOrder; older projects fall back to id order.
+        .sort((a, b) => (a.siblingOrder ?? a.id) - (b.siblingOrder ?? b.id));
 
   const getAnswerForSample = (qId, sampleId) => {
     const us = userSamples?.[sampleId]?.[qId];
