@@ -21,6 +21,14 @@ function blogDate (date) {
   return newDate.toDateString();
 }
 
+/** Plain text of an RSS description, with real and escaped HTML tags removed. */
+function blogExcerpt (html) {
+  const toText = (s) => new DOMParser().parseFromString(s, "text/html").body.textContent || "";
+  const once = toText(html || "");
+  const text = /<[a-z!/]/i.test(once) ? toText(once) : once;
+  return text.replace(/\s+/g, " ").trim();
+}
+
 function Blogs ({blogs}) {
   return blogs.length > 0  ? (
     <div id="blogs">
@@ -44,7 +52,7 @@ function Blogs ({blogs}) {
                     <SvgIcon icon="chevronRight" size="1.2rem" color="#1F7067"/>
                   </div>
                 </div>
-                <div className="blog-subtitle">{blog.description}</div>
+                <div className="blog-subtitle">{blogExcerpt(blog.description)}</div>
                 {blog.category?.length > 0 &&
                   <div className="tags">
                     {blog.category.map((tag)=> {
