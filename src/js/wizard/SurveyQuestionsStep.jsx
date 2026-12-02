@@ -54,16 +54,50 @@ export const removeQuestionCascade = ({ questions, rules }, qId) => {
 };
 
 export const moveQuestion = (questions, id, direction) => {
-  const siblings = sortedSiblings(questions, questions[id].parentQuestionId);
+  const parentId = questions[id].parentQuestionId;
+  // Number the group first: child questions saved before siblingOrder existed have none.
+  const numbered = renumberSiblings(questions, parentId);
+  const siblings = sortedSiblings(numbered, parentId);
   const i = siblings.findIndex(([sid]) => sid === String(id));
   const j = i + direction;
-  if (j < 0 || j >= siblings.length) return questions;
+  if (i < 0 || j < 0 || j >= siblings.length) return questions;
   const [[idA, a], [idB, b]] = [siblings[i], siblings[j]];
+  const key = orderKey(a);
   return {
-    ...questions,
-    [idA]: { ...a, [orderKey(a)]: b[orderKey(b)] },
-    [idB]: { ...b, [orderKey(b)]: a[orderKey(a)] },
+    ...numbered,
+    [idA]: { ...a, [key]: b[key] },
+    [idB]: { ...b, [key]: a[key] },
   };
+};
+
+// Adds copies of everything under sourceId (from `original`) to `into`, hanging off rootCopyId.
+// New ids follow the highest id in `into`. Answer ids are copied unchanged, so parentAnswerIds
+// stay valid. Copies get " - COPY" (and a number if taken) because exports name their columns
+// "question:answer", so identical question texts would collide.
+export const withCopiedDescendants = (original, sourceId, rootCopyId, into) => {
+  const sourceIds = descendantIds(original, sourceId).slice(1);
+  const firstId = Math.max(...Object.keys(into).map(Number)) + 1;
+  const newId = Object.fromEntries([
+    [String(sourceId), String(rootCopyId)],
+    ...sourceIds.map((id, i) => [id, String(firstId + i)]),
+  ]);
+  const taken = new Set(Object.values(into).map((q) => q.question));
+  const copyName = (text) => {
+    const base = `${text} - COPY`;
+    let name = base;
+    for (let n = 2; taken.has(name); n++) name = `${base} (${n})`;
+    taken.add(name);
+    return name;
+  };
+  // descendantIds lists parents before their children, so each parent's new id already exists.
+  return sourceIds.reduce((acc, id) => ({
+    ...acc,
+    [newId[id]]: {
+      ...original[id],
+      question: copyName(original[id].question),
+      parentQuestionId: Number(newId[String(original[id].parentQuestionId)]),
+    },
+  }), into);
 };
 
 // On load: numeric parent ids, cardOrder -1 on children, siblingOrder filled per group.
@@ -89,9 +123,7 @@ export const QuestionCard = ({
 
   if (!question) return null;
 
-  const children = Object.entries(questions).filter(
-    ([id, q]) => parseInt(q.parentQuestionId, 10) === parseInt(qId, 10)
-  );
+  const children = sortedSiblings(questions, qId);
 
   const isInputType = question.componentType === 'input';
 
@@ -104,10 +136,8 @@ export const QuestionCard = ({
         return [q.cardOrder || id, ...acc];
       }
 
-      const siblings = Object.keys(questions).filter(
-        (k) => parseInt(questions[k].parentQuestionId, 10) === parseInt(q.parentQuestionId, 10)
-      );
-      const order = siblings.indexOf(id.toString()) + 1;
+      const order = sortedSiblings(questions, q.parentQuestionId)
+        .findIndex(([sid]) => sid === String(id)) + 1;
 
       return buildHierarchy(q.parentQuestionId, [order, ...acc]);
     };
@@ -328,6 +358,8 @@ export const SurveyQuestionsStep = () => {
     parentAnswerIds: [],
     answers: null,
     required: false,
+    copyFromId: null,
+    copyChildren: false,
   };
 
   function setQuestions (questions) {dispatch([event_ids.questions.setQuestions, questions]);}
@@ -342,6 +374,10 @@ export const SurveyQuestionsStep = () => {
 
     const nextId = (Math.max(...Object.keys(questions).map(Number), 0) + 1).toString();
     const isTopLevel = newQuestion.parentQuestionId === "-1";
+    const parentId = parseInt(newQuestion.parentQuestionId);
+    // The new question goes last among its siblings; number the group so that holds.
+    const siblingGroup = renumberSiblings(questions, parentId);
+    const order = sortedSiblings(questions, parentId).length + 1;
 
     const defaultAnswer = newQuestion.dataType === 'text' ? "Example Answer" : 0;
     const questionToAdd = {
@@ -349,45 +385,34 @@ export const SurveyQuestionsStep = () => {
       questionLabel: newQuestion.questionLabel,
       componentType: newQuestion.componentType,
       dataType: newQuestion.dataType,
-      parentQuestionId: parseInt(newQuestion.parentQuestionId),
+      parentQuestionId: parentId,
       parentAnswerIds: newQuestion.parentAnswerIds,
-      cardOrder: isTopLevel
-        ? Object.values(questions).filter((q) => q.parentQuestionId === -1).length + 1
-        : null,
+      cardOrder: isTopLevel ? order : null,
+      ...(!isTopLevel && { siblingOrder: order }),
       answers: newQuestion.answers || {
         "1": { answer: defaultAnswer, color: "#109844" },
       },
       required: newQuestion.required,
     };    
+    const withCopiedChildren = (into) =>
+      newQuestion.copyFromId && newQuestion.copyChildren
+        ? withCopiedDescendants(questions, newQuestion.copyFromId, nextId, into)
+        : into;
     const duplicateQuestions =   Object.values(questions)
           .map(({question})=> question.split(/\(\d\)/)[0] == questionToAdd.question.split(/\(\d\)/)[0]);
     duplicateQuestions.some((e)=>e) && !duplicateWarning ? errors(
       [`Warning: This is a duplicate name.  It will be added as "${questionToAdd.question.split(/\(\d\)/)[0] + "(" + duplicateQuestions.length + ")"}" in design mode.`])
-      : setQuestions({ ...questions, [nextId]: duplicateQuestions.some((e)=>e) ? {... questionToAdd, question: questionToAdd.question.split(/\(\d\)/)[0] + "(" + duplicateQuestions.length + ")"}
-                       : questionToAdd });
+      : setQuestions(withCopiedChildren({ ...siblingGroup, [nextId]: duplicateQuestions.some((e)=>e) ? {... questionToAdd, question: questionToAdd.question.split(/\(\d\)/)[0] + "(" + duplicateQuestions.length + ")"}
+                       : questionToAdd }));
     setNewQuestion(newDefaultQuestion);
   };
 
-  const moveQuestion = (id, direction) => {
-    const targetQ = questions[id];
-    const parentId = targetQ.parentQuestionId;
-    const siblings = Object.entries(questions)
-      .filter(([_, q]) => q.parentQuestionId === parentId)
-      .sort((a, b) => (a[1].cardOrder || 0) - (b[1].cardOrder || 0));
+  const onMove = (id, direction) =>
+    dispatch([event_ids.questions.moveQuestion, id, direction, moveQuestion]);
 
-    const currentIndex = siblings.findIndex(([sId]) => sId === id);
-    const nextIndex = currentIndex + direction;
-
-    if (nextIndex >= 0 && nextIndex < siblings.length) {
-      const [nextId, nextQ] = siblings[nextIndex];
-      const newQuestions = { ... questions };
-      const tempOrder = targetQ.cardOrder;
-      newQuestions[id] = { ...targetQ, cardOrder: nextQ.cardOrder };
-      newQuestions[nextId] = { ...nextQ, cardOrder: tempOrder };
-      setQuestions(newQuestions);
-      dispatch([event_ids.questions.moveQuestion, id, targetQ, nextId, nextQ]);
-    }
-  };
+  const copyChildCount = newQuestion.copyFromId && questions[newQuestion.copyFromId]
+    ? descendantIds(questions, newQuestion.copyFromId).length - 1
+    : 0;
 
   const getParentAnswers = () => {
     if (newQuestion.parentQuestionId === "-1") return [];
@@ -503,7 +528,9 @@ export const SurveyQuestionsStep = () => {
                         questionLabel: targetQ.questionLabel || '',
                         componentType: targetQ.componentType,
                         dataType: targetQ.dataType,
-                        answers: targetQ.answers
+                        answers: targetQ.answers,
+                        copyFromId: e.target.value,
+                        copyChildren: false,
                       });
                     }}
                   >
@@ -557,6 +584,18 @@ export const SurveyQuestionsStep = () => {
                 ))}
               </select>
             </div>
+            {copyChildCount > 0 && (
+              <label className="labeled-input">
+                <input
+                  type="checkbox"
+                  checked={newQuestion.copyChildren}
+                  onChange={(e) => setNewQuestion({ ...newQuestion, copyChildren: e.target.checked })}
+                />
+                <span className="text-label-sm">
+                  Also copy its child questions ({copyChildCount})
+                </span>
+              </label>
+            )}
           </div>
 
           <button
@@ -587,7 +626,7 @@ export const SurveyQuestionsStep = () => {
                 qId={id}
                 questions={questions}
                 setQuestions={setQuestions}
-                onMove={moveQuestion}
+                onMove={onMove}
               />
             ))}
         </div>
