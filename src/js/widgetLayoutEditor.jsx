@@ -442,7 +442,7 @@ class WidgetLayoutEditor extends React.PureComponent {
       >
         Cancel
       </button>
-      <button className="btn btn-lightgreen" onClick={this.createNewWidget} type="button">
+      <button className="btn btn-nvy" onClick={this.createNewWidget} type="button">
         Create
       </button>
     </>
