@@ -454,9 +454,6 @@
                                (call-sql "delete_user_plot_by_plot" project-id plot-id user-id))
                              (reduce translate-ids {} new-plot-samples))
         user-plot         (sql-primitive (call-sql "get_user_plot" plot-id user-id))]
-    (println "\n!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-    (println "collection-start" collection-start)
-    (println "!!!!!!!!!!!!!!!!!!!!!!!!!!!\n")
     (if (some seq (vals user-samples))
       (let [user-plot-id (sql-primitive
                           (upsert-user-plots user-plot

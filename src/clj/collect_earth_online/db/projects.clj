@@ -985,7 +985,6 @@
                                                               number-headers
                                                               0)))))
                               plots)]
-    (println "data-rows" data-rows)
     {:headers {"Content-Type" "text/csv"
                "Content-Disposition" (str "attachment; filename="
                                           filename
