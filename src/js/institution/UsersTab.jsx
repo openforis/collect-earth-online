@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from "react";
+import { useAtom } from "jotai";
 import DataTable from "react-data-table-component";
 import { BulkActions } from "../components/BulkActions";
 import SvgIcon from "../components/svg/SvgIcon";
 import Modal from "../components/Modal";
+import { institutionPageAtom } from "../state/institutionPage";
 
 import "../../css/institution.css";
 
@@ -10,6 +12,7 @@ export const UsersTab = ({
   usersList = [],
   editUsersBulk,
   addUsersBulk,
+  getUserStats,
   isAdmin,
   showRequestMembership,
   requestMembership,
@@ -53,9 +56,7 @@ export const UsersTab = ({
         cell: (row) => (
           <button
             className="outlined-btn"
-            onClick={() =>
-              window.location.assign(`/account?accountId=${row.id}`)
-            }
+            onClick={() => getUserStats(row)}
           >
             View User Stats
           </button>
@@ -65,7 +66,7 @@ export const UsersTab = ({
         button: true,
       },
     ],
-    [isAdmin]
+    [isAdmin, getUserStats]
   );
 
   const customStyles = {
@@ -159,6 +160,91 @@ export const UsersTab = ({
           onAdd={(rows) => addUsersBulk(rows)}
         />
       )}
+
+      <UserStatsModal />
+    </div>
+  );
+};
+
+const pluralize = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+const formatSpeed = (seconds) => {
+  if (!seconds) return "--";
+  return seconds >= 60
+    ? `${(seconds / 60).toFixed(2)} mins/plot`
+    : `${seconds} secs/plot`;
+};
+
+const StatsLine = ({ label, value }) => (
+  <div className="user-stats-line">
+    <span className="user-stats-label">{label}:</span>
+    <span className="user-stats-value">{value}</span>
+  </div>
+);
+
+export const UserStatsModal = () => {
+  const [{ userStats }, setState] = useAtom(institutionPageAtom);
+
+  if (!userStats) return null;
+
+  const { stats } = userStats;
+  const closeModal = () => setState((s) => ({ ...s, userStats: null }));
+
+  return (
+    <Modal
+      title="Project / User Stats"
+      className="user-stats-modal"
+      closeText=""
+      confirmText="Close"
+      onClose={closeModal}
+      onConfirm={closeModal}
+    >
+      {stats ? <UserStatsContent stats={stats} /> : <p>Loading user stats...</p>}
+    </Modal>
+  );
+};
+
+const UserStatsContent = ({ stats }) => {
+  const totalProjects = stats.totalProjects || 0;
+  const totalPlots = stats.totalPlots || 0;
+  const perProject = stats.perProject || [];
+  const plotsPerProject = totalProjects ? Number((totalPlots / totalProjects).toFixed(1)) : 0;
+
+  return (
+    <div className="user-stats">
+      <h6 className="user-stats-heading">Project Total Stats</h6>
+      <StatsLine label="Projects Worked" value={pluralize(totalProjects, "Project")} />
+      <StatsLine label="Plots Completed" value={pluralize(totalPlots, "Plot")} />
+      <StatsLine label="Average Analysis Duration" value={formatSpeed(stats.averageTime)} />
+      <StatsLine label="Average Plots per Project" value={pluralize(plotsPerProject, "Plot")} />
+
+      <h6 className="user-stats-heading">User Stats</h6>
+      <table className="user-stats-table">
+        <thead>
+          <tr>
+            <th>Project Name</th>
+            <th>Project No.</th>
+            <th>Total Plots</th>
+            <th>Speed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {perProject.length === 0 ? (
+            <tr>
+              <td colSpan={4}>No plots collected in this institution's projects.</td>
+            </tr>
+          ) : (
+            perProject.map((project) => (
+              <tr key={project.id}>
+                <td>{project.name}</td>
+                <td>#{project.id}</td>
+                <td>{pluralize(project.plotCount, "Plot")}</td>
+                <td>{formatSpeed(project.analysisAverage)}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
     </div>
   );
 };

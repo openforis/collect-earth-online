@@ -23,6 +23,8 @@ export const ReviewInstitution = ({ institutionId, userId }) => {
   const setModalMessage = (msg) => setState((s) => ({ ...s, modalMessage: msg }));
   const setImageryList = (imagery) => setState((s) => ({ ...s, imageryList: imagery }));
   const setUsersList = (users) => setState((s) => ({ ...s, usersList: users }));
+  const updateUserStats = (user, userStats) =>
+        setState((s) => (s.userStats?.user.id === user.id ? { ...s, userStats } : s));
   const visibilityOrder = { platform: 0, private: 1, public: 2 };
   const isMember = state.usersList?.some((u) => u.id === userId);
   const showRequestMembership = userId > 0 && !isMember;
@@ -151,6 +153,21 @@ export const ReviewInstitution = ({ institutionId, userId }) => {
           });
         });
     }
+  };
+
+  const getUserStats = (user) => {
+    setState((s) => ({ ...s, userStats: { user, stats: null } }));
+    fetch(`/get-institution-user-stats?institutionId=${institutionId}&accountId=${user.id}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r)))
+      .then((stats) => updateUserStats(user, { user, stats }))
+      .catch((err) => {
+        console.log(err);
+        updateUserStats(user, null);
+        showAlert({
+          title: "User Stats Error",
+          body: "Error retrieving the user stats. See console for details.",
+        });
+      });
   };
 
   function deleteDraftProjects (projectIds) {
@@ -468,6 +485,7 @@ export const ReviewInstitution = ({ institutionId, userId }) => {
           isAdmin={state.isAdmin}
           editUsersBulk={editUsersBulk}
           addUsersBulk={addUsersBulk}
+          getUserStats={getUserStats}
           usersList={state.usersList}
           requestMembership={requestMembership}
           showRequestMembership={showRequestMembership}
