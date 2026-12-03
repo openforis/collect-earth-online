@@ -112,6 +112,7 @@
          (mapcat (fn [{:keys [feature]}]
                    (->> (call-sql "random_points_in_bounds" {:log? false} feature (/ plot-size 2) (* 2 num-plots))
                         (map (fn [{:keys [x y]}] [x y]))
+                        (shuffle)
                         (filter-random-points num-plots plot-size)
                         (map EPSG:3857->4326)))))))
 
