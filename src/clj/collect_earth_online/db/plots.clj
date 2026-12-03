@@ -386,7 +386,7 @@
                 user-id
                 confidence
                 confidence-comment
-                (when-not review-mode? (Timestamp. collection-start))
+                (Timestamp. collection-start)
                 imagery-ids
                 used-kml
                 used-geodash
@@ -404,7 +404,7 @@
               user-id
               confidence
               confidence-comment
-              (when-not review-mode? (Timestamp. collection-start))
+              (Timestamp. collection-start)
               imagery-ids
               used-kml
               used-geodash
@@ -416,11 +416,11 @@
   [{:keys [params session]}]
   (let [project-id         (tc/val->int (:projectId params))
         plot-id            (tc/val->int (:plotId params))
-        session-user-id    (:userId session -1)
-        current-user-id    (tc/val->int (:currentUserId params -1))
+        user-id            (:userId session -1)
+        ;; current-user-id    (tc/val->int (:currentUserId params -1))
         review-mode?       (and (tc/val->bool (:inReviewMode params))
-                                (pos? current-user-id)
-                                (is-proj-admin? session-user-id project-id nil))
+                                (pos? user-id)
+                                (is-proj-admin? user-id project-id nil))
         confidence         (tc/val->int (:confidence params 100))
         confidence-comment (or (:confidenceComment params) "")
         collection-start   (tc/val->long (:collectionStart params))
@@ -430,30 +430,33 @@
         project-type       (:projectType params)
         used-kml           (:usedKML params)
         used-geodash       (:usedGeodash params)
-        user-id            (if review-mode? current-user-id session-user-id)
+
         imagery-ids        (tc/clj->jsonb (:imageryIds params))
-        ;; Creates drawn samples (no visibleId), once each.
+        ;; Creates drawn samples (no visibleId), once each.        
+        translate-ids
+        (fn [acc {:keys [id visibleId sampleGeom]}]
+          (if visibleId
+            acc
+            (let [geom      (tc/json->jsonb sampleGeom)
+                  sample-id (or (sql-primitive (call-sql "select_plot_sample_by_geom"
+                                                         {:log? false}
+                                                         plot-id
+                                                         geom))
+                                (sql-primitive (call-sql "create_project_plot_sample"
+                                                         {:log? false}
+                                                         project-id
+                                                         plot-id
+                                                         geom)))]
+              (assoc acc (str id) (str sample-id)))))
         id-translation     (when new-plot-samples
                              (when (and (not review-mode?)
                                         (= project-type "regular"))
                                (call-sql "delete_user_plot_by_plot" project-id plot-id user-id))
-                             (reduce (fn [acc {:keys [id visibleId sampleGeom]}]
-                                       (if visibleId
-                                         acc
-                                         (let [geom      (tc/json->jsonb sampleGeom)
-                                               sample-id (or (sql-primitive (call-sql "select_plot_sample_by_geom"
-                                                                                      {:log? false}
-                                                                                      plot-id
-                                                                                      geom))
-                                                             (sql-primitive (call-sql "create_project_plot_sample"
-                                                                                      {:log? false}
-                                                                                      project-id
-                                                                                      plot-id
-                                                                                      geom)))]
-                                           (assoc acc (str id) (str sample-id)))))
-                                     {}
-                                     new-plot-samples))
+                             (reduce translate-ids {} new-plot-samples))
         user-plot         (sql-primitive (call-sql "get_user_plot" plot-id user-id))]
+    (println "\n!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+    (println "collection-start" collection-start)
+    (println "!!!!!!!!!!!!!!!!!!!!!!!!!!!\n")
     (if (some seq (vals user-samples))
       (let [user-plot-id (sql-primitive
                           (upsert-user-plots user-plot
@@ -469,6 +472,7 @@
                                              project-type
                                              used-kml
                                              used-geodash))]
+        
         (call-sql "upsert_user_samples"
                   user-plot-id
                   plot-id

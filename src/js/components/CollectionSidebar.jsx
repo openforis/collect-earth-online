@@ -712,6 +712,7 @@ export const SidebarFooter = ({ processModal }) => {
   };
 
   const savePlotAnswers = () => {
+    console.log("saving plot answers", collectionStart);
     processModal("Saving plot answers", () =>
       fetch("/add-user-samples", {
         method: "post",

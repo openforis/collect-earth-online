@@ -941,6 +941,7 @@
                         :size_m
                         :sample_points
                         :email
+                        :admin_review
                         :flagged
                         :flagged_reason
                         :confidence
@@ -961,10 +962,13 @@
                                                          (when-not confidence? :confidence))
                                  (get-ext-headers plots :extra_plot_info "pl_"))
         number-headers   (-> survey-questions (sort-questions) (get-value-distribution-headers))
+
+
         headers-out      (->> (concat text-headers number-headers)
                               (map #(-> % name csv-quotes))
                               (str/join ",")
                               (str "\uFEFF")) ; Prefix headers with a UTF-8 tag
+
         data-rows        (map (fn [row]
                                 (let [samples         (tc/jsonb->clj (:samples row))
                                       extra-plot-info (tc/jsonb->clj (:extra_plot_info row))]
@@ -981,6 +985,7 @@
                                                               number-headers
                                                               0)))))
                               plots)]
+    (println "data-rows" data-rows)
     {:headers {"Content-Type" "text/csv"
                "Content-Disposition" (str "attachment; filename="
                                           filename
