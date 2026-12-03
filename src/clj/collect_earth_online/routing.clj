@@ -88,6 +88,9 @@
    [:get  "/get-user-stats"]                 {:handler     users/get-user-stats
                                               :auth-type   :user
                                               :auth-action :block}
+   [:get  "/get-institution-user-stats"]     {:handler     users/get-institution-user-stats
+                                              :auth-type   :admin
+                                              :auth-action :block}
    [:post "/user-accept-tos"]                {:handler users/user-accept-tos
                                               :auth-type :user
                                               :auth-action :block}

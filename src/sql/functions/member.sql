@@ -210,6 +210,56 @@ CREATE OR REPLACE FUNCTION get_user_stats(_user_id integer)
 
 $$ LANGUAGE SQL;
 
+-- Returns plot stats for user limited to the projects of an institution
+CREATE OR REPLACE FUNCTION get_institution_user_stats(_user_id integer, _institution_id integer)
+ RETURNS table (
+    total_projects     integer,
+    total_plots        integer,
+    average_time       numeric,
+    per_project        text
+ ) AS $$
+
+    WITH users_plots as (
+        SELECT pl.plot_uid,
+            p.project_uid,
+            p."name",
+            (CASE WHEN up.collection_time IS NULL OR up.collection_start IS NULL THEN 0
+                ELSE EXTRACT(EPOCH FROM (up.collection_time - up.collection_start)) END) as seconds
+        FROM user_plots up
+        INNER JOIN plots pl
+            ON up.plot_rid = pl.plot_uid
+        INNER JOIN projects p
+            ON pl.project_rid = p.project_uid
+        WHERE up.user_rid = _user_id
+            AND p.institution_rid = _institution_id
+    ), user_totals as (
+        SELECT COUNT(DISTINCT project_uid)::int as proj_count,
+            COUNT(DISTINCT plot_uid)::int as plot_count
+        FROM users_plots
+    ), average_totals as (
+        SELECT round(avg(seconds)::numeric, 1) as sec_avg
+        FROM users_plots
+    ), proj_groups as (
+        SELECT project_uid,
+            "name",
+            COUNT(plot_uid)::int as plot_cnt,
+            round(avg(seconds)::numeric, 1) as sec_avg
+        FROM users_plots
+        GROUP BY project_uid, "name"
+    ), proj_agg as (
+        SELECT COALESCE(json_agg(json_build_object('id',              project_uid,
+                                                   'name',            "name",
+                                                   'plotCount',       plot_cnt,
+                                                   'analysisAverage', sec_avg)
+                                 ORDER BY project_uid DESC),
+                        '[]')::text as per_project
+        FROM proj_groups
+    )
+
+    SELECT * FROM user_totals, average_totals, proj_agg
+
+$$ LANGUAGE SQL;
+
 -- Adds a new role to the database
 CREATE OR REPLACE FUNCTION insert_role(_title text)
  RETURNS integer AS $$
