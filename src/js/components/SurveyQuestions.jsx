@@ -484,7 +484,7 @@ export function SurveyQuestions ({
                   fontWeight: isActive ? 'bold' : 'normal'
                 }}
                 className={`sq-pill ${isActive ? 'active' : ''}`}
-                onClick={() => validateAndSetCurrentValue(q.id, Number(id), a.answer, q)}
+                onClick={() => validateAndSetCurrentValue(q.id, Number(id), a.answer)}
               >
                 <span className="dot" style={{ background: a.color }} />
                 {String(a.answer)}
@@ -505,7 +505,7 @@ export function SurveyQuestions ({
                 type="radio"
                 name={`q-${q.id}`}
                 checked={current ? Number(current.answerId) === Number(id) : false}
-                onChange={() => validateAndSetCurrentValue(q.id, Number(id), a.answer, q)}
+                onChange={() => validateAndSetCurrentValue(q.id, Number(id), a.answer)}
               />
               <span>{String(a.answer)}</span>
             </label>
@@ -526,7 +526,7 @@ export function SurveyQuestions ({
               const selectedId = e.target.value;
               if (selectedId === '') return;
               const ans = q.answers[selectedId];
-              if (ans) validateAndSetCurrentValue(q.id, Number(selectedId), ans.answer, q);
+              if (ans) validateAndSetCurrentValue(q.id, Number(selectedId), ans.answer);
             }}
           >
             <option value="">Select</option>
@@ -544,8 +544,10 @@ export function SurveyQuestions ({
       const current = getCurrentAnswer(q.id);
       const val = current?.answer ?? '';
       // only write edited text, a bare blur would overwrite the targets
-      const submit = (value) => {
-        if (value !== String(val)) validateAndSetCurrentValue(q.id, 0, value, q);
+      const submit = (input) => {
+        if (input.value !== String(val) && !validateAndSetCurrentValue(q.id, 0, input.value)) {
+          input.value = String(val);
+        }
       };
       return (
         <div className="sq-input-wrap">
@@ -554,9 +556,9 @@ export function SurveyQuestions ({
             type={q.dataType}
             placeholder={val || q.questionLabel}
             defaultValue={val}
-            onBlur={(e) => submit(e.target.value)}
+            onBlur={(e) => submit(e.target)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') submit(e.currentTarget.value);
+              if (e.key === 'Enter') submit(e.currentTarget);
             }}
           />
         </div>
@@ -834,23 +836,26 @@ export function SurveyQuestions ({
     );
   };
 
-  const validateAndSetCurrentValue = (questionIdToSet, answerId, answerText = null, previousAnswer = null) => {
+  const validateAndSetCurrentValue = (questionIdToSet, answerId, answerText = null) => {
     const { sampleIds, error } = resolveTargetSampleIds(questionIdToSet);
-    if (error) return showSelectionError(error);
+    if (error) {
+      showSelectionError(error);
+      return false;
+    }
     const ruleError = rulesViolated(questionIdToSet, answerId, answerText, sampleIds);
     if (ruleError) {
-      setCurrentValue(questionIdToSet, answerId, previousAnswer, sampleIds);
       setAppState((s) => ({
         ...s,
         modal: {alert: {alertType: "Collection Error", alertMessage: ruleError}}
       }));
-    } else {
-      setCurrentValue(questionIdToSet, answerId, answerText, sampleIds);
-      if (answerText != null) {
-        const text = describeWhereApplied(questionIdToSet, sampleIds.length);
-        setAnswerNotice(text ? { questionId: questionIdToSet, text } : null);
-      }
+      return false;
     }
+    setCurrentValue(questionIdToSet, answerId, answerText, sampleIds);
+    if (answerText != null) {
+      const text = describeWhereApplied(questionIdToSet, sampleIds.length);
+      setAnswerNotice(text ? { questionId: questionIdToSet, text } : null);
+    }
+    return true;
   };
 
   function InvertSelectionButton () {
