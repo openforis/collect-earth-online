@@ -1024,6 +1024,7 @@
                           :lon
                           :lat
                           :email
+                          :admin_review
                           :flagged
                           :collection_time
                           :analysis_duration

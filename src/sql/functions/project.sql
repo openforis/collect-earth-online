@@ -1135,6 +1135,7 @@ RETURNS TABLE (
         sample_internal_id    integer,
         used_kml              boolean,
         used_geodash          boolean,
+        admin_review          boolean,
         guest_usernames       jsonb
 ) AS $$
 
@@ -1161,7 +1162,8 @@ WITH guest_users AS (
         extra_sample_info,
         s.sample_uid,
         up.used_kml,
-        up.used_geodash
+        up.used_geodash,
+        up.admin_review
     FROM plots pl
     INNER JOIN samples s ON s.plot_rid = pl.plot_uid
     INNER JOIN user_plots up ON up.plot_rid = pl.plot_uid
@@ -1188,7 +1190,8 @@ WITH guest_users AS (
         extra_sample_info,
         s.sample_uid,
         up.used_kml,
-        up.used_geodash
+        up.used_geodash,
+        up.admin_review
     FROM plots pl
     LEFT JOIN samples s ON s.plot_rid = pl.plot_uid
     LEFT JOIN user_plots up ON up.plot_rid = pl.plot_uid
@@ -1203,7 +1206,7 @@ SELECT * FROM (
            (SELECT guest_usernames FROM guest_users) AS guest_usernames
     FROM simplified_query WHERE _type = 'simplified'
     UNION ALL
-    SELECT *, NULL FROM regular_query WHERE _type = 'regular'
+    SELECT *, NULL AS guest_usernames FROM regular_query WHERE _type = 'regular'
 ) AS final_result
 
 $$ LANGUAGE SQL;
