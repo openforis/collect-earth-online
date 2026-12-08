@@ -8,5 +8,6 @@ export const institutionPageAtom = atom({
   selectedTab: "projects",
   modalMessage: null,
   modal: null,
+  userStats: null,
   institutionDetails: {}
 });

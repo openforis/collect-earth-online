@@ -305,6 +305,15 @@
                       :acceptTOS     (:accept_tos stats)})
       (data-response {}))))
 
+(defn get-institution-user-stats [{:keys [params]}]
+  (let [institution-id (tc/val->int (:institutionId params))
+        account-id     (tc/val->int (:accountId params))
+        stats          (first (call-sql "get_institution_user_stats" account-id institution-id))]
+    (data-response {:totalProjects (:total_projects stats 0)
+                    :totalPlots    (:total_plots stats 0)
+                    :averageTime   (:average_time stats)
+                    :perProject    (tc/jsonb->clj (:per_project stats "[]"))})))
+
 (defn get-user-admin-institutions [{:keys [session]}]
   (let [user-id (:userId session -1)]
     (if (pos? user-id)
