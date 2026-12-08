@@ -69,9 +69,12 @@ export const moveQuestion = (questions, id, direction) => {
   };
 };
 
-const unusedName = (taken, base, n = 1) => {
-  const name = n === 1 ? base : `${base} (${n})`;
-  return taken.includes(name) ? unusedName(taken, base, n + 1) : name;
+const unusedName = (taken, base) => {
+  const used = new Set(taken);
+  const clashes = taken.filter((name) => String(name).startsWith(base)).length;
+  return [...Array(clashes + 1).keys()]
+    .map((i) => (i === 0 ? base : `${base} (${i + 1})`))
+    .find((name) => !used.has(name));
 };
 
 export const withCopiedDescendants = (original, sourceId, rootCopyId, into) => {
