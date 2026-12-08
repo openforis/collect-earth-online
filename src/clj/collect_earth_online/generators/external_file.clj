@@ -354,7 +354,11 @@
                 (str "7z a " folder-name "/files" ".zip " folder-name "/*"))
     (str folder-name "files.zip")))
 
-(defn bulk-download-zip
+(defn bulk-download-file
+  "Writes the requested files for each project into a temp folder and returns the
+   path to download. When only one file was written it is returned as is; otherwise
+   everything is zipped. Shape files are always several files (.shp, .shx, .dbf...),
+   so they still come as a single zip."
   [institution-id project-ids file-types file-types-actions]
   (let [folder-name (str tmp-dir "/ceo-tmp-institution" institution-id "-files/")]
     (sh-wrapper tmp-dir {} (str "rm -rf " folder-name) (str "mkdir " folder-name))
@@ -363,9 +367,12 @@
             :let [action (get file-types-actions file-type)]
             :when action]
       (action (tc/val->int project-id) folder-name))
-    (sh-wrapper tmp-dir {}
-                (str "7z a "  folder-name "/files" ".zip " folder-name "/*"))
-    (str folder-name "files.zip")))
+    (let [files (filter #(.isFile ^java.io.File %) (file-seq (io/file folder-name)))]
+      (if (= 1 (count files))
+        (.getPath ^java.io.File (first files))
+        (do (sh-wrapper tmp-dir {}
+                        (str "7z a "  folder-name "/files" ".zip " folder-name "/*"))
+            (str folder-name "files.zip"))))))
 
 (defn unzip-project
   "Unzips an uploaded .cep into a new temp folder and returns the folder.

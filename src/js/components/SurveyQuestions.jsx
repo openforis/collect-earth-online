@@ -293,7 +293,7 @@ export function SurveyQuestions ({
           ([id, q]) => ({ id: Number(id), ...q })
         )
         .filter(q => q.parentQuestionId === parentId && !q.hideQuestion)
-        .sort((a, b) => (a.cardOrder ?? 1e9) - (b.cardOrder ?? 1e9));
+        .toSorted((a, b) => (a.siblingOrder ?? a.id) - (b.siblingOrder ?? b.id));
 
   const getAnswerForSample = (qId, sampleId) => {
     const us = userSamples?.[sampleId]?.[qId];

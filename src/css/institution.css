@@ -292,6 +292,67 @@
   background: var(--Navy-Teal);
 }
 
+.user-stats-modal {
+  max-width: 680px;
+}
+
+.user-stats-modal .modal-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.user-stats-modal .modal-footer .btn {
+  padding: 0.6rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.user-stats-heading {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--Primary-Black);
+  margin: 0.5rem 0 1rem;
+}
+
+.user-stats-heading:not(:first-child) {
+  margin-top: 1.75rem;
+}
+
+.user-stats-line {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.user-stats-label {
+  color: var(--Neutral-Text-gray);
+}
+
+.user-stats-value {
+  font-weight: 600;
+  color: var(--Primary-Black);
+}
+
+.user-stats-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.user-stats-table th {
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--Primary-Black);
+  padding: 0 1rem 0.75rem 0;
+  white-space: nowrap;
+}
+
+.user-stats-table td {
+  color: var(--Neutral-Text-gray);
+  padding: 0.4rem 1rem 0.4rem 0;
+}
+
 .bulk-actions {
   display: flex;
   align-items: center;

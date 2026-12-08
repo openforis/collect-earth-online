@@ -15,6 +15,7 @@ export default function Modal({
   title,
   danger,
   children,
+  className,
   closeText,
   confirmText,
   onClose,
@@ -29,7 +30,7 @@ export default function Modal({
       style={{ display: "block", backgroundColor: "rgba(0, 0, 0, 0.4)" }}
     >
       <div
-        className="modal-dialog modal-dialog-centered"
+        className={`modal-dialog modal-dialog-centered ${className}`.trim()}
         onClick={(e) => e.stopPropagation()}
         role="document"
       >
@@ -67,6 +68,7 @@ export default function Modal({
 }
 
 Modal.propTypes = {
+  className: PropTypes.string,
   closeText: PropTypes.string,
   confirmText: requiredBy("onConfirm", PropTypes.string),
   onClose: PropTypes.func.isRequired,
@@ -75,6 +77,7 @@ Modal.propTypes = {
 };
 
 Modal.defaultProps = {
+  className: "",
   closeText: "OK",
   confirmText: null,
   onConfirm: null,
