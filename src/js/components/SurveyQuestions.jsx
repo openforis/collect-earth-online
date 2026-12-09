@@ -794,26 +794,26 @@ export function SurveyQuestions ({
   };
 
   const formatErrorText = (answerList) =>
-        answerList.map((ans, idx, arr) => `answer "${getSurveyAnswerText(ans[0], ans[1])}" for question "${getSurveyQuestionText(ans[0])}"`);
+        answerList
+        .map(([qId, aId]) => `answer "${getSurveyAnswerText(qId, aId)}" from question "${getSurveyQuestionText(qId)}"`)
+        .join(" and ");
 
-  const checkRuleMultipleIncompatibleAnswers = (surveyRule, questionIdToSet, answerId, _answerText) => {
-    const surveyQuestions = currentProject?.surveyQuestions;
+  const checkRuleMultipleIncompatibleAnswers = (surveyRule, questionIdToSet, answerId, answerText, targetSampleIds) => {
     const { answers, incompatQuestionId, incompatAnswerId } = surveyRule;
-    const ruleAnswerList = Object.entries(answers);
+    const conditions = Object.entries(answers || {}).map(([qId, aId]) => [Number(qId), Number(aId)]);
+    const incompat = [Number(incompatQuestionId), Number(incompatAnswerId)];
+    const ruleAnswers = [...conditions, incompat];
+    if (!ruleAnswers.some(([qId]) => qId === Number(questionIdToSet))) return null;
 
-    const answeredQuestionsList = ruleAnswerList.filter((answer) =>
-      sampleAnswers(Number(answer[0])).some((a) => a.answerId == answer[1]));
-    const incompatAnswer = (sampleAnswers(Number(incompatQuestionId)).some((a) => a.answerId == incompatAnswerId) ||
-                            (incompatQuestionId == questionIdToSet && incompatAnswerId == answerId));
+    const clearedIds = getChildQuestionIds(questionIdToSet);
+    const conflict = (targetSampleIds || []).some((sampleId) => {
+      const after = answerSample(userSamples?.[sampleId], questionIdToSet, answerId, answerText, clearedIds);
+      return ruleAnswers.every(([qId, aId]) => after[qId] != null && Number(after[qId].answerId) === aId);
+    });
 
-    if (ruleAnswerList.length === answeredQuestionsList.length && incompatAnswer) {
-      const answerText = surveyQuestions[questionIdToSet].answers[answerId].answer;
-      const questionText = getSurveyQuestionText(questionIdToSet);
-      const answerTextList = formatErrorText(ruleAnswerList);
-      return `Answer "${answerText}" for question "${questionText}" is incompatible in case ${answerTextList} are selected.`;
-    } else {
-      return null;
-    }
+    return conflict
+      ? `Multiple incompatible answers validation failed.\r\n\nAnswer "${getSurveyAnswerText(...incompat)}" from question "${getSurveyQuestionText(incompat[0])}" is incompatible with\r\n${formatErrorText(conditions)}.\r\n\n`
+      : null;
   };
 
   // targetSampleIds: samples receiving the answer
