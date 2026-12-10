@@ -904,12 +904,12 @@
                         (sort-by #(get-in % [1 :cardOrder])))))
 
 (defn- question-header
-  "Column name for a question, prefixed with its label when it has one."
+  "Column name for a question: its label when it has one, otherwise its text."
   [{:keys [question questionLabel]}]
   (let [label (str/trim (str questionLabel))]
     (if (str/blank? label)
       question
-      (str "[" label "] " question))))
+      label)))
 
 ;;;
 ;;; Dump aggregate
