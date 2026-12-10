@@ -903,6 +903,14 @@
                                   (= -1 (:parentQuestionId question))))
                         (sort-by #(get-in % [1 :cardOrder])))))
 
+(defn- question-header
+  "Column name for a question, prefixed with its label when it has one."
+  [{:keys [question questionLabel]}]
+  (let [label (str/trim (str questionLabel))]
+    (if (str/blank? label)
+      question
+      (str "[" label "] " question))))
+
 ;;;
 ;;; Dump aggregate
 ;;;
@@ -911,9 +919,9 @@
   "Returns a list of every question answer combo like
    (question1:answer1 question1:answer2 question2:answer1)"
   [survey-questions]
-  (mapcat (fn [[_ {:keys [question answers]}]]
+  (mapcat (fn [[_ {:keys [answers] :as survey-question}]]
             (map (fn [[_ {:keys [answer]}]]
-                   (str question ":" answer))
+                   (str (question-header survey-question) ":" answer))
                  answers))
           survey-questions))
 
@@ -931,8 +939,8 @@
        (group-by (juxt :question-id :answer-id))
        ;; Count number of answers in each group, or join free text answers.
        (u/mapm (fn [[[question-id answer-id] answer-group]]
-                 (let [{:keys [question answers componentType]} (get survey-questions question-id)]
-                   [(str question ":" (get-in answers [(str answer-id) :answer]))
+                 (let [{:keys [answers componentType] :as survey-question} (get survey-questions question-id)]
+                   [(str (question-header survey-question) ":" (get-in answers [(str answer-id) :answer]))
                     (if (= "input" componentType)
                       (->> answer-group
                            (map :answer-text)
@@ -1016,8 +1024,8 @@
 (defn- extract-answers [survey-questions value]
   (if value
     (reduce (fn [acc [k v]]
-              (let [{:keys [question answers]} (get survey-questions k)]
-                (merge acc {question
+              (let [{:keys [answers] :as survey-question} (get survey-questions k)]
+                (merge acc {(question-header survey-question)
                             (or (:answer v)
                                 (get-in answers [(str (:answerId v)) :answer]))})))
             {}
@@ -1052,7 +1060,7 @@
                                        (get-ext-headers samples :extra_sample_info "smpl_")
                                        (->> survey-questions
                                             (sort-questions)
-                                            (map (fn [[_ {:keys [question]}]] (or question "not-found")))))
+                                            (map (fn [[_ survey-question]] (or (question-header survey-question) "not-found")))))
             headers-out        (str
                                 (->> text-headers
                                      (map #(-> % name csv-quotes))

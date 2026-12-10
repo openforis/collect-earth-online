@@ -6,7 +6,7 @@ import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 
 import SvgIcon from "./svg/SvgIcon";
-import ChatWidget, { ChatToggleNavItem } from "./ChatWidget";
+import { ChatWidget,  ChatToggleNavItem } from "./ChatWidget";
 import { getLanguage, capitalizeFirst } from "../utils/generalUtils";
 import { getPreference, setPreference } from "../utils/preferences";
 import { stateAtom } from "../utils/constants";
@@ -16,10 +16,6 @@ import "../../css/custom.css";
 import '../../css/navsidebar.css';
 import '../../css/colors.css';
 
-// Keeps a CSS custom property on <html> equal to an element's rendered height, so
-// page layout can offset fixed bars with var(--x) instead of hardcoded pixels.
-// Returns a cleanup function. Use it directly from class components; function
-// components should use the useHeightAsCssVar hook below.
 export function trackHeightAsCssVar(element, cssVar, { ignore } = {}) {
   if (!element) return () => {};
   const root = document.documentElement;
@@ -31,8 +27,6 @@ export function trackHeightAsCssVar(element, cssVar, { ignore } = {}) {
     const previous = getComputedStyle(root).getPropertyValue(cssVar).trim();
     if (next === previous) return;
     root.style.setProperty(cssVar, next);
-    // OpenLayers (v6) only re-measures its maps on window resize, so announce the
-    // layout change. Deferred a frame to stay out of React's commit phase.
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   };
@@ -47,13 +41,11 @@ export function trackHeightAsCssVar(element, cssVar, { ignore } = {}) {
   };
 }
 
+//This prevents having to set hardcoded height on the page's body
 export function useHeightAsCssVar(ref, cssVar, options) {
-  // Layout effect so the variable is set before the first paint (no visible jump).
   useLayoutEffect(() => trackHeightAsCssVar(ref.current, cssVar, options), [ref, cssVar]);
 }
 
-// While the collapsed (mobile) menu is open the navbar grows to show it. That menu
-// should overlay the page rather than push it down, so don't report that height.
 export const isMobileNavMenuOpen = (nav) => {
   const toggler = nav.querySelector(".navbar-toggler");
   const togglerVisible = toggler && getComputedStyle(toggler).display !== "none";

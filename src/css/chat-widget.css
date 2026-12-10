@@ -121,7 +121,6 @@
   color: var(--Navy-Teal);
 }
 
-/* Phones: the open chat fills the screen. */
 @media (max-width: 576px) {
   .ceo-chat-panel {
     top: 0;
@@ -144,7 +143,6 @@
   }
 }
 
-/* No yellow hover bar (custom.css) on the navbar's Show/Hide chatbot item. */
 #main-nav .nav-item.ceo-chat-toggle:hover {
   margin: 0;
   padding: 0;

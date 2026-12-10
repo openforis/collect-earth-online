@@ -6,11 +6,7 @@ import SvgIcon from "./svg/SvgIcon";
 import { chatHiddenAtom, chatWidgetAtom } from "../state/chatWidget";
 import { CHAT_ERROR_MESSAGE, CHAT_STATUS_ENDPOINT, askAssistant } from "../utils/chatAdapter";
 
-// Deep Chat is large, so it only loads the first time the chat is opened.
 const DeepChat = lazy(() => import("deep-chat-react").then((m) => ({ default: m.DeepChat })));
-
-// Deep Chat adds a Google Fonts link for Inter to the page unless this inline style names a font.
-const CHAT_STYLE = { fontFamily: "inherit" };
 
 // resets the conversation whenever it re-renders.
 const CONNECT = { handler: askAssistant };
@@ -20,7 +16,7 @@ const TEXT_INPUT = { placeholder: { text: "Ask a question…" } };
 
 const focusInput = (chat) => chat?.focusInput?.();
 
-// Memoised so opening and closing the panel never re-renders Deep Chat.
+// don't re-render every time chat opens/closes
 const ChatConversation = memo(({ chatRef }) => (
   <Suspense fallback={<p className="ceo-chat-loading">Loading…</p>}>
     <DeepChat
@@ -30,13 +26,13 @@ const ChatConversation = memo(({ chatRef }) => (
       errorMessages={ERROR_MESSAGES}
       introMessage={INTRO_MESSAGE}
       onComponentRender={focusInput}
-      style={CHAT_STYLE}
+      style={{fontFamily: "inherit"}}
       textInput={TEXT_INPUT}
     />
   </Suspense>
 ));
 
-const ChatWidget = ({ placement }) => {
+export const ChatWidget = ({ placement }) => {
   const [{ enabled, open, loaded }, setState] = useAtom(chatWidgetAtom);
   const hidden = useAtomValue(chatHiddenAtom);
   const launcherRef = useRef(null);
