@@ -106,7 +106,7 @@
 }
 
 .highlight-subtitle {
-    color: var(--Primary-Light-Teal);
+    color: var(--Navy-Teal);
     font-feature-settings: 'liga' off, 'clig' off;
 
     /* Paragraph/Small */

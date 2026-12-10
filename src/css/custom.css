@@ -166,7 +166,7 @@ h4 {
     font-size: 0.8rem;
 }
 .bg-darkgreen {
-    background-color: var(--darkgreen);
+    background-color: var(--Navy-Teal);
     color: white;
 }
 .bg-darkgreen h1,
@@ -176,11 +176,11 @@ h4 {
     margin: 0;
 }
 .bg-lightgreen {
-    background-color: var(--lightgreen);
+    background-color: var(--Primary-Highlight-Teal);
     color: white;
 }
 .bg-lightgray {
-    background-color: var(--lightgray);
+    background-color: var(--Primary-Light-Teal);
 }
 .bg-darkgray {
     background-color: var(--darkgray);
@@ -226,6 +226,18 @@ h4 {
     background-color: var(--Primary-Light-Teal);
     color: white;
 }
+.btn-navy {
+    background-color: var(--Navy-Teal);
+    color: white;
+    -webkit-transition: background-color 50ms linear;
+    -ms-transition: background-color 50ms linear;
+    transition: background-color 50ms linear;
+}
+.btn-navy:hover {
+    background-color: var(--Primary-Highlight-Teal);
+    color: white;
+}
+
 .btn-darkgreen {
     background-color: var(--Navy-Teal);
     color: white;
@@ -260,8 +272,8 @@ h4 {
 }
 .btn-outline-lightgreen:hover {
     color: #ffff;
-    background-color: var(--lightgreen);
-    border-color: var(--lightgreen);
+    background-color: var(--Navy-Teal);
+    border-color: var(--Navy-Teal);
 }
 
 .btn-outline-darkgreen {
@@ -463,12 +475,12 @@ a:hover {
 @media (min-width: 992px) {
     #main-nav .nav-item.active,
     #main-nav .nav-item.active:hover {
-	border-top: solid 4px var(--lightgreen);
+	border-top: solid 4px var(--Navy-Teal);
 	margin-top: -10px;
 	padding-top: 6px;
     }
     #main-nav .nav-item:hover {
-	border-top: solid 4px var(--yellow);
+	border-top: solid 4px var(--Primary-Highlight-Teal);
 	margin-top: -10px;
 	padding-top: 6px;
     }
@@ -484,12 +496,12 @@ a:hover {
     }
     #main-nav .nav-item.active,
     #main-nav .nav-item.active:hover {
-	border-left: solid 4px var(--lightgreen);
+	border-left: solid 4px var(--Primary-Highlight-Teal);
 	margin-left: -9px;
 	padding-left: 5px;
     }
     #main-nav .nav-item:hover {
-	border-left: solid 4px var(--yellow);
+	border-left: solid 4px var(--Primary-Highlight-Teal);
 	margin-left: -9px;
 	padding-left: 5px;
     }
@@ -664,7 +676,7 @@ a.ol-popup-closer.close {
     font-weight: 400;
 }
 .ol-overlay-container .cTitle {
-    background-color: var(--lightgreen);
+    background-color: var(--Navy-Teal);
 }
 .ol-overlay-container td {
     border-top: none;
@@ -682,7 +694,7 @@ a.ol-popup-closer.close {
 /***********************/
 h2.header {
     color: white;
-    background: var(--darkgreen);
+    background: var(--Navy-Teal);
     margin: 0 -15px 10px -15px;
     padding: 1rem;
     font-size: 1.1rem;

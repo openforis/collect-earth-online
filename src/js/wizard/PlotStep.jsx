@@ -373,13 +373,13 @@ export const PlotGenerationCard = () => {
           style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
           onClick={() => dispatch([mode.events.plotShape, "circle"])}>
           <SvgIcon icon={plotShape === "circle" ? "radioChecked" : "radio"} size="1.2rem" />
-          <span className="text-label-sm" style={{ margin: 0 }}>Circle</span>
+          <span className="text-label-sm" style={{ color: "var(--Navy-Teal)", margin: 0 }}>Circle</span>
         </div>
         <div
           style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
           onClick={() => dispatch([mode.events.plotShape, "square"])}>
           <SvgIcon icon={plotShape === "square" ? "radioChecked" : "radio"} size="1.2rem" />
-          <span className="text-label-sm" style={{ margin: 0 }}>Square</span>
+          <span className="text-label-sm" style={{ color: "var(--Navy-Teal)", margin: 0 }}>Square</span>
         </div>
       </div>
     </div>

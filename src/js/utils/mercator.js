@@ -1080,7 +1080,7 @@ const ceoMapStyleFunctions = {
   answered: (color) => mercator.getGeomStyle(color, 6, color, 6, color),
   draw: (color) => mercator.getGeomStyle(color, 4, color, 6, null, "rgba(255, 255, 255, 0)"),
   overview: ({ color, border }) => mercator.getCircleStyle(6, color, border),
-  cluster: (numPlots) => mercator.getClusterStyle(10, "#3399cc", "#ffffff", 1, numPlots),
+  cluster: (numPlots) => mercator.getClusterStyle(10, "#134E63", "#ffffff", 1, numPlots),
 };
 
 mercator.ceoMapStyles = (type, option) => {

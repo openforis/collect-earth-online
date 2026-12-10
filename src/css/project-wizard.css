@@ -239,7 +239,7 @@ text-underline-position: from-font;
 }
 
 .radio-button-description {
-    color: var(--Primary-Light-Teal);
+    color: var(--Primary-Black);
     font-feature-settings: 'liga' off, 'clig' off;
     flex: 1 0 0;
     /* Small Paragraph */
@@ -546,7 +546,7 @@ text-underline-position: from-font;
 
 .text-label-sm {
     font-size: 11px;
-    color: var(--Primary-Light-Teal);
+    color: var(--Navy-Teal);
     margin-bottom: 2px;
 }
 
