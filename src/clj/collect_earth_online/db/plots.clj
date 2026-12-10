@@ -220,13 +220,19 @@
   (unlock-plots (:userId session -1))
   (data-response ""))
 
-(defn- prepare-samples-array [plot-id user-id]
+(defn- rows->samples [rows]
   (mapv (fn [{:keys [sample_id sample_geom saved_answers visible_id]}]
           {:id           sample_id
            :sampleGeom   sample_geom
            :savedAnswers (tc/jsonb->clj saved_answers)
            :visibleId    visible_id})
-        (call-sql "select_plot_samples" {:log? false} plot-id user-id)))
+        rows))
+
+(defn- prepare-samples-array [plot-id user-id]
+  (rows->samples (call-sql "select_plot_samples" {:log? false} plot-id user-id)))
+
+(defn- prepare-user-plot-samples [plot-id user-plot-id]
+  (rows->samples (call-sql "select_user_plot_samples" {:log? false} plot-id user-plot-id)))
 
 (defn- build-collection-plot [plot-info user-uid review-mode? project-type]
   (let [{:keys [plot_id
@@ -240,10 +246,14 @@
                 extra_plot_info
                 visible_id
                 user_id
-                email]} plot-info
-        samples (prepare-samples-array plot_id (if (and review-mode? user_id (pos? user_id))
-                                                 user_id
-                                                 user-uid))]
+                email
+                user_plot_id
+                admin_review]} plot-info
+        samples (if (and review-mode? user_plot_id)
+                  (prepare-user-plot-samples plot_id user_plot_id)
+                  (prepare-samples-array plot_id (if (and review-mode? user_id (pos? user_id))
+                                                   user_id
+                                                   user-uid)))]
     {:id                plot_id
      :flagged           flagged
      :flaggedReason     (or flagged_reason "")
@@ -258,7 +268,9 @@
                           (take 1 (filter (fn [s] (= 1 (:visibleId s))) samples))
                           samples)
      :userId            user_id
-     :email             email}))
+     :email             email
+     :userPlotId        user_plot_id
+     :adminReview       (boolean admin_review)}))
 
 (defn get-correct-plot-navigation
   [project-id user-id current-user-id review-mode? navigation-mode project-type threshold reference-plot-id]
@@ -379,7 +391,7 @@
    imagery-ids review-mode? project-type
    used-kml used-geodash]
   (if user-plot
-    (if (or  review-mode?
+    (if (and (not review-mode?)
              (= project-type "simplified"))
       (call-sql "insert_user_plot"
                 plot-id
@@ -453,7 +465,9 @@
                                         (= project-type "regular"))
                                (call-sql "delete_user_plot_by_plot" project-id plot-id user-id))
                              (reduce translate-ids {} new-plot-samples))
-        user-plot         (sql-primitive (call-sql "get_user_plot" plot-id user-id))]
+        user-plot         (sql-primitive (call-sql (if review-mode? "get_admin_review_plot" "get_user_plot")
+                                                   plot-id
+                                                   user-id))]
     (if (some seq (vals user-samples))
       (let [user-plot-id (sql-primitive
                           (upsert-user-plots user-plot

@@ -600,8 +600,11 @@
                 surveyQuestions
                 sampleResolution]
          :as old-project} (build-project-by-id user-id project-id)
+        imagery-id (sql-primitive (call-sql "select_project_copy_imagery" project-id))
         project (assoc old-project
                   :name (str name " - COPY")
+                  :imageryId imagery-id
+                  :projectImageryList (filterv some? [imagery-id])
                   :surveyQuestions surveyQuestions
                   :institutionId institution
                   :plotSize (long plotSize)
@@ -614,7 +617,10 @@
     (try
       (let [new-project (create-project! {:params project :session session})
             new-project-id (-> new-project :body tc/json->clj :projectId)]
-        
+
+        (when (and new-project-id imagery-id)
+          (call-sql "update_project_basemap" new-project-id imagery-id))
+
         (when (-> params :answers tc/val->bool)
           (call-sql "copy_user_plots" project-id new-project-id)
           (call-sql "copy_sample_values" project-id new-project-id))

@@ -48,6 +48,34 @@ CREATE OR REPLACE FUNCTION select_first_public_imagery()
 
 $$ LANGUAGE SQL;
 
+CREATE OR REPLACE FUNCTION select_project_copy_imagery(_project_id integer)
+ RETURNS integer AS $$
+
+    SELECT i.imagery_uid
+    FROM imagery i
+    LEFT JOIN projects p
+        ON p.project_uid = _project_id
+    LEFT JOIN project_imagery pi
+        ON pi.project_rid = p.project_uid
+        AND pi.imagery_rid = i.imagery_uid
+    WHERE i.visibility = 'platform'
+        AND i.archived = FALSE
+    ORDER BY (i.imagery_uid = p.imagery_rid) IS TRUE DESC,
+        (pi.imagery_rid IS NOT NULL) DESC,
+        i.imagery_uid
+    LIMIT 1
+
+$$ LANGUAGE SQL;
+
+CREATE OR REPLACE FUNCTION update_project_basemap(_project_id integer, _imagery_id integer)
+ RETURNS void AS $$
+
+    UPDATE projects
+    SET imagery_rid = _imagery_id
+    WHERE project_uid = _project_id
+
+$$ LANGUAGE SQL;
+
 -- Returns first public OSM imagery
 CREATE OR REPLACE FUNCTION select_public_osm()
  RETURNS integer AS $$
