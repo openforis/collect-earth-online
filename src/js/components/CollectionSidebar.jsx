@@ -182,7 +182,11 @@ export const NewPlotNavigation = ({userEmail}) => {
     plotSimilarityDeatils,
     threshold
   } = useAtomValue(stateAtom);
-  const [selectedEmail, setSelectedEmail] = useState(currentPlot?.email || "");
+  const userPlotKey = (userPlot) =>
+    userPlot?.userPlotId ? `up-${userPlot.userPlotId}` : userPlot?.userId ? `u-${userPlot.userId}` : "";
+  const userPlotLabel = (userPlot) => (userPlot.adminReview ? `${userPlot.email} (admin review)` : userPlot.email);
+  const userPlots = userPlotList.filter((p) => p.email);
+  const [selectedUserPlot, setSelectedUserPlot] = useState(userPlotKey(currentPlot));
   const isQAQCEnabled =
     (currentProject?.designSettings?.qaqcAssignment?.qaqcMethod ?? "none") !== "none";
 
@@ -199,20 +203,31 @@ export const NewPlotNavigation = ({userEmail}) => {
       return { ...s, inReviewMode: enteringReview, navigationMode: navMode };
     });
 
-  useEffect(() => {
-    const currentEmail = currentPlot?.email || "";
-    const emails = Array.from(new Set(userPlotList.map((p) => p.email))).filter(Boolean);
+  const selectUserPlot = (userPlot) => {
+    const answersBySample = Object.fromEntries(
+      (userPlot.samples || []).map((sample) => [sample.id, sample.savedAnswers || {}])
+    );
+    setAppState((s) => ({
+      ...s,
+      currentPlot: userPlot,
+      currentUserId: userPlot.userId,
+      userSamples: answersBySample,
+      originalUserSamples: answersBySample,
+      userImages: Object.fromEntries((userPlot.samples || []).map((sample) => [sample.id, {}])),
+      usedKML: userPlot.usedKML ?? false,
+      usedGeodash: userPlot.usedGeodash ?? false,
+    }));
+  };
 
-    if (!emails.includes(currentEmail)) {
-      setSelectedEmail(emails[0] || "");
-      if (emails.length > 0) {
-        const firstPlot = userPlotList.find((p) => p.email === emails[0]);
-        if (firstPlot) {
-          setAppState((s) => ({ ...s, currentPlot: firstPlot }));
-        }
-      }
+  useEffect(() => {
+    const currentKey = userPlotKey(currentPlot);
+    if (userPlots.some((userPlot) => userPlotKey(userPlot) === currentKey)) {
+      setSelectedUserPlot(currentKey);
     } else {
-      setSelectedEmail(currentEmail);
+      setSelectedUserPlot(userPlots.length > 0 ? userPlotKey(userPlots[0]) : "");
+      if (userPlots.length > 0) {
+        selectUserPlot(userPlots[0]);
+      }
     }
   }, [userPlotList, currentPlot]);
 
@@ -245,27 +260,11 @@ export const NewPlotNavigation = ({userEmail}) => {
     }
   };
 
-  const emails = Array.from(new Set(userPlotList.map((p) => p.email))).filter(Boolean);
-
-  const handleEmailSelect = (e) => {
-    const newEmail = e.target.value;
-    setSelectedEmail(newEmail);
-    const selectedPlot = userPlotList.find((p) => p.email === newEmail);
-    if (selectedPlot) {
-      const newUserSamples = {};
-      for (const sample of selectedPlot.samples || []) {
-        newUserSamples[sample.id] = {};
-        for (const [qId, val] of Object.entries(sample.savedAnswers || {})) {
-          newUserSamples[sample.id][Number(qId)] = {
-            answerId: Number(val.answerId),
-            answer: val.answer,
-          };
-        }
-      }
-      setAppState((s) => ({
-        ...s,
-        userSamples: newUserSamples
-      }));
+  const handleUserPlotSelect = (e) => {
+    const userPlot = userPlots.find((p) => userPlotKey(p) === e.target.value);
+    if (userPlot && confirmUnsaved()) {
+      setSelectedUserPlot(e.target.value);
+      selectUserPlot(userPlot);
     }
   };
 
@@ -453,20 +452,20 @@ export const NewPlotNavigation = ({userEmail}) => {
           </button>
         </div>
       )}
-      {inReviewMode && emails.length > 0 && (
+      {inReviewMode && userPlots.length > 0 && (
         <div style={{ margin: "10px 0" }}>
           <label className="sidebar-label">Select User:</label>
           <select
             className="sidebar-select"
-            onChange={handleEmailSelect}
-            value={selectedEmail}
+            onChange={handleUserPlotSelect}
+            value={selectedUserPlot}
           >
             <option value="" disabled>
               Choose an email
             </option>
-            {emails.map((email) => (
-              <option key={email} value={email}>
-                {email}
+            {userPlots.map((userPlot) => (
+              <option key={userPlotKey(userPlot)} value={userPlotKey(userPlot)}>
+                {userPlotLabel(userPlot)}
               </option>
             ))}
           </select>
@@ -875,6 +874,13 @@ export const SidebarFooter = ({ processModal }) => {
     if (currentPlot.flagged) {
       return true;
     } else if (inReviewMode) {
+      if (!hasSamples) {
+        showAlert(
+          "Review Mode Alert",
+          "The selected user has no samples to review. Select another user before saving."
+        );
+        return false;
+      }
       if (!(noneAnswered || allAnswered)) {
         showAlert(
           "Review Mode Alert",

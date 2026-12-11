@@ -245,7 +245,7 @@ export const QuestionCard = ({
               className="text-input"
               defaultValue={question.questionLabel || ''}
               placeholder="Enter Label"
-              onBlur={(e) => updateQuestion('label', e.target.value)}
+              onBlur={(e) => updateQuestion('questionLabel', e.target.value)}
             />
             <div className="question-metadata-row">
               <span>
