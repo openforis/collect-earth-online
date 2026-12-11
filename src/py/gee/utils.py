@@ -22,6 +22,17 @@ def initialize(ee_account='', ee_key_path=''):
         print(e)
 
 
+def initializeHighVolume(ee_account='', ee_key_path=''):
+    try:
+        if ee_account and ee_key_path and os.path.exists(ee_key_path):
+            credentials = ee.ServiceAccountCredentials(ee_account, ee_key_path)
+            ee.Initialize(credentials, project='collect-earth-online', opt_url='https://earthengine-highvolume.googleapis.com')
+        else:
+            ee.Initialize()
+    except Exception as e:
+        print(e)
+
+
 def getReducer(reducer):
     reducerName = reducer.lower()
     if(reducerName == 'min'):
