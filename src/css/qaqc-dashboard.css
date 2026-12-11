@@ -1,0 +1,151 @@
+@import "./colors.css";
+
+.qaqc-panel {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 1rem;
+  border-radius: 8px;
+}
+
+.qaqc-panel h2.header {
+  border-radius: 8px 8px 0 0;
+}
+
+.qaqc-card {
+  background: var(--Primary-White);
+  border: 1px solid var(--Primary-Light-Teal);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+}
+
+.qaqc-sot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.qaqc-sot-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.qaqc-sot-title {
+  font-weight: 600;
+  color: var(--Navy-Teal);
+}
+
+.qaqc-sot-file {
+  font-size: 0.9rem;
+  color: var(--Neutral-Text-gray);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qaqc-sot-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.qaqc-sot-actions a {
+  font-size: 0.9rem;
+}
+
+.qaqc-sot-actions label {
+  margin-bottom: 0;
+}
+
+.qaqc-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: 1rem 0;
+  border-bottom: 1px solid var(--Primary-Highlight-Teal);
+}
+
+.qaqc-tab {
+  padding: 10px 16px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--Primary-Black);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.qaqc-tab:hover {
+  color: var(--Navy-Teal);
+}
+
+.qaqc-tab.active {
+  color: var(--Navy-Teal);
+  font-weight: 600;
+  border-bottom-color: var(--Navy-Teal);
+}
+
+.qaqc-tab:focus {
+  outline: none;
+}
+
+.qaqc-tab:focus-visible {
+  outline: 2px solid var(--Navy-Teal);
+  outline-offset: -2px;
+}
+
+.qaqc-section {
+  margin-bottom: 1.5rem;
+}
+
+.qaqc-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.qaqc-section-header h3 {
+  margin-bottom: 0;
+}
+
+.qaqc-legend-disagreement {
+  color: var(--Primary-Red);
+}
+
+.qaqc-plot-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.5rem;
+}
+
+.qaqc-plot-nav input {
+  max-width: 45%;
+  height: 40px;
+}
+
+.qaqc-plot-nav .btn-outlined-green {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.qaqc-plot-nav .btn-filled-green {
+  height: 40px;
+  white-space: nowrap;
+}
+
+.qaqc-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
