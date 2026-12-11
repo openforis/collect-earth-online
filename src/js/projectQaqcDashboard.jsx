@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import ReactDOM from "react-dom";
 
 import { StatsCell, StatsRow } from "./components/FormComponents";
-import { LoadingModal, NavigationBar } from "./components/PageComponents";
+import { LoadingModal, NavigationBar, BreadCrumbs } from "./components/PageComponents";
 import DataTable from "react-data-table-component";
 import SvgIcon from "./components/svg/SvgIcon";
 import { projectConditionalRowStyles,
@@ -15,6 +15,9 @@ import { projectConditionalRowStyles,
 import { mercator } from "./utils/mercator";
 
 import Modal from "./components/Modal";
+
+import "../css/institution.css";
+import "../css/qaqc-dashboard.css";
 
 class ProjectDashboardQaqc extends React.Component {
   constructor(props) {
@@ -212,53 +215,46 @@ class ProjectDashboardQaqc extends React.Component {
            {this.state.modal.alert.alertMessage}
          </Modal>}
         <div className="bg-darkgreen">
-          <h1>Project Dashboard</h1>
+          <h1>QAQC Dashboard</h1>
         </div>
         <div className="d-flex justify-content-around mt-3 flex-grow-1">
-          <div className="bg-lightgray col-6">
+          <div className="bg-lightgray col-4 qaqc-panel">
             <ProjectAOI />
           </div>
-          <QaqcInformation className="col-6"
-                           setProjectStats={this.setProjectStats}
+          <QaqcInformation setProjectStats={this.setProjectStats}
                            projectId={this.props.projectId}
                            activeTab={this.state.activeTab}
                            setActiveTab={this.setActiveTab}>
             <Tab label="Project Statistics">
-              <div className="bg-lightgray col-12 project-stats">
-                <ProjectStats
-                  availability={this.state.projectDetails.availability}
-                  isProjectAdmin={this.state.projectDetails.isProjectAdmin}
-                  projectDetails={this.state.projectDetails}
-                  stats={this.state.projectStats}
-                  userName={this.props.userName}
-                />
-              </div>
+              <ProjectStats
+                availability={this.state.projectDetails.availability}
+                isProjectAdmin={this.state.projectDetails.isProjectAdmin}
+                projectDetails={this.state.projectDetails}
+                stats={this.state.projectStats}
+                userName={this.props.userName}
+              />
             </Tab>
             <Tab label="Plot Statistics">
-              <div className="bg-lightgray col-12">
-                <PlotStats
-                  projectId={this.props.projectId}
-                  plotId={this.state.plotId || this.state.projectStats.plots[0]?.plot_id}
-                  institutionId={this.props.institutionId}
-                  setPlotInfo={this.setPlotInfo}
-                  showProjectMap={this.showProjectMap}
-                  projectPlots={this.state.projectStats.plots}
-                  plotInfo={this.state.plotInfo}
-                  activeTab={this.state.activeTab}
-                />
-              </div>
+              <PlotStats
+                projectId={this.props.projectId}
+                plotId={this.state.plotId || this.state.projectStats.plots[0]?.plot_id}
+                institutionId={this.props.institutionId}
+                setPlotInfo={this.setPlotInfo}
+                showProjectMap={this.showProjectMap}
+                projectPlots={this.state.projectStats.plots}
+                plotInfo={this.state.plotInfo}
+                activeTab={this.state.activeTab}
+              />
             </Tab>
             <Tab label="User Statistics">
-              <div className="bg-lightgray col-12">
-                <UserStats
-                  userStats={this.state.projectStats.userStats}
-                  analyzedPlots={this.state.projectStats.analyzedPlots}
-                  isProjectAdmin={this.state.projectDetails.isProjectAdmin}
-                  userName={this.props.userName}
-                  plots={this.state.projectStats.plots}
-                  projectId={this.props.projectId}
-                />
-              </div>
+              <UserStats
+                userStats={this.state.projectStats.userStats}
+                analyzedPlots={this.state.projectStats.analyzedPlots}
+                isProjectAdmin={this.state.projectDetails.isProjectAdmin}
+                userName={this.props.userName}
+                plots={this.state.projectStats.plots}
+                projectId={this.props.projectId}
+              />
             </Tab>
           </QaqcInformation>
         </div>
@@ -290,8 +286,8 @@ function ProjectStats({ projectDetails, stats }) {
     <>
       <div className="d-flex flex-column">
         {stats.totalPlots > 0 && (
-          <div className="p-1" id="project-stats">
-            <div className="mb-4">
+          <div id="project-stats">
+            <div className="qaqc-section">
               <h3>Project Dates:</h3>
               <div style={{ display: "flex", flexWrap: "wrap", padding: "0 .5rem" }}>
                 {renderDate("Created", projectDetails.createdDate || "Unknown")}
@@ -299,7 +295,7 @@ function ProjectStats({ projectDetails, stats }) {
                 {renderDate("Closed", projectDetails.closedDate || "N/A")}
               </div>
             </div>
-            <div className="mb-2">
+            <div className="qaqc-section">
               <h3>Project Stats:</h3>
               <div style={{ display: "flex", flexWrap: "wrap", padding: "0 .5rem" }}>
                 {renderStat("Total Plots", stats.totalPlots)}
@@ -317,22 +313,31 @@ function ProjectStats({ projectDetails, stats }) {
           </div>
         )}
       </div>
-      <br />
-      Project Plots:
-      <br />
-      <div style={{ maxHeight: "800px", overflowY: "auto", minHeight: "800px" }}>
-        <DataTable
-          columns={projectStatsColumns}
-          data={plots}
-          fixedHeader={true}
-          conditionalRowStyles={plotConditionalRowStyles}
-          customStyles={customStyles}
-          pagination
-        />
+      <div className="qaqc-section-header">
+        <h3>Project Plots:</h3>
+        <DisagreementLegend />
       </div>
+      <DataTable
+        columns={projectStatsColumns}
+        data={plots}
+        conditionalRowStyles={plotConditionalRowStyles}
+        customStyles={customStyles}
+        highlightOnHover
+        sortIcon={<SvgIcon icon="downCaret" size="0.9rem" />}
+        pagination
+      />
     </>
   );
 }
+
+const DisagreementLegend = () => (
+  <div className="projects-legend">
+    <div className="projects-legend-item">
+      <span className="projects-legend-symbol qaqc-legend-disagreement">⯀</span>
+      <span className="projects-legend-label">: Disagreement</span>
+    </div>
+  </div>
+);
 
 const PlotStats = ({ institutionId, projectId, plotId, activeTab, setPlotInfo, showProjectMap, projectPlots, plotInfo }) => {
   const [newPlotId, setNewPlotId] = useState(plotId);
@@ -387,31 +392,33 @@ const PlotStats = ({ institutionId, projectId, plotId, activeTab, setPlotInfo, s
   };
   
   const navButtons = () => (
-    <div className="row justify-content-center mb-2" id="plot-nav">
-      <button
-        className="btn btn-outline-lightgreen btn-sm"
-        onClick={() => getPlotData(newPlotId, "previous")}
-        type="button"
-      >
-        <SvgIcon icon="leftArrow" size="0.9rem" />
-      </button>
-      <button
-        className="btn btn-outline-lightgreen btn-sm mx-1"
-        onClick={() => getPlotData(newPlotId, "next")}
-        type="button"
-      >
-        <SvgIcon icon="rightArrow" size="0.9rem" />
-      </button>
+    <div className="qaqc-plot-nav" id="plot-nav">
       <input
         autoComplete="off"
-        className="col-4 px-0 ml-2 mr-1"
+        className="form-control"
         id="plotId"
         onChange={(e) => setInputPlotId(e.target.value)}
         type="number"
         value={inputPlotId}
       />
       <button
-        className="btn btn-outline-lightgreen btn-sm"
+        aria-label="Previous plot"
+        className="btn-outlined-green"
+        onClick={() => getPlotData(newPlotId, "previous")}
+        type="button"
+      >
+        <SvgIcon icon="leftArrow" size="0.9rem" />
+      </button>
+      <button
+        aria-label="Next plot"
+        className="btn-outlined-green"
+        onClick={() => getPlotData(newPlotId, "next")}
+        type="button"
+      >
+        <SvgIcon icon="rightArrow" size="0.9rem" />
+      </button>
+      <button
+        className="btn-filled-green"
         onClick={() => {
           if (!isNaN(inputPlotId)) {
             getPlotData(inputPlotId, "id");
@@ -445,10 +452,11 @@ const PlotStats = ({ institutionId, projectId, plotId, activeTab, setPlotInfo, s
   return (
     <>
       <div className="d-flex flex-column">
-        <br/>
-        <h3> Plot Navigation</h3>
-        {navButtons()}
-        <div className="mb-2">
+        <div className="qaqc-section">
+          <h3>Plot Navigation:</h3>
+          {navButtons()}
+        </div>
+        <div className="qaqc-section">
           <h3>Plot Stats:</h3>
           <div style={{ display: "flex", flexWrap: "wrap", padding: "0 .5rem" }}>
             {renderStat("Total Samples", 2)}
@@ -460,35 +468,33 @@ const PlotStats = ({ institutionId, projectId, plotId, activeTab, setPlotInfo, s
           </div>
         </div>
       </div>
-      <br/>
-      Project Plots:
-      <br/>
-      <div style={{ maxHeight: '800px', overflowY: 'auto', minHeight: '800px' }}>
-        {(Object.keys(plotInfo).length !== 0) && (
-          <DataTable
-	    columns={plotStatsColumns}
-            data={setTableData()}
-	    fixedHeader={true}
-            conditionalRowStyles={plotConditionalRowStyles}
-            customStyles={customStyles}
-            pagination
-          />
-        )}
+      <div className="qaqc-section-header">
+        <h3>Plot Samples:</h3>
+        <DisagreementLegend />
       </div>
-      <div className="row mb-3 ml-3" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ display: "flex", gap: "10px" }}>
-          <button
-            className="enable-button"
-            style={{ height: "38px" }}
-            onClick={() => {
-              console.log(window.location.origin);
-              const path = `/collection?projectId=${projectId}&plotId=${plotId}&institutionId=${institutionId}`;
-              window.open(window.location.origin + path, "_blank");
-            }}
-          >
-            View Plot in Collection Page
-          </button>
-        </div>
+      {(Object.keys(plotInfo).length !== 0) && (
+        <DataTable
+          columns={plotStatsColumns}
+          data={setTableData()}
+          conditionalRowStyles={plotConditionalRowStyles}
+          customStyles={customStyles}
+          highlightOnHover
+          sortIcon={<SvgIcon icon="downCaret" size="0.9rem" />}
+          pagination
+        />
+      )}
+      <div className="qaqc-actions">
+        <button
+          className="btn-outlined-green"
+          onClick={() => {
+            console.log(window.location.origin);
+            const path = `/collection?projectId=${projectId}&plotId=${plotId}&institutionId=${institutionId}`;
+            window.open(window.location.origin + path, "_blank");
+          }}
+          type="button"
+        >
+          View Plot in Collection Page
+        </button>
       </div>
     </>
   );
@@ -574,39 +580,33 @@ const UserStats = ({ userStats, analyzedPlots, isProjectAdmin, userName, plots, 
   return (
     <>
       {userStats && (
-        <div className="d-flex flex-column"
-             style ={{ maxHeight: "1000px", overflowY: "auto", overflowX: "hidden"}}>
-          <br/>
-          <h3>Users Information</h3>
-          <div style={{ maxHeight: "800px", minHeight: "500px"}}>
-            <DataTable
-	      columns={userStatsColumns}
-              data={mergedUserStats()}
-	      fixedHeader={true}
-              customStyles={customStyles}
-              selectableRows
-              onSelectedRowsChange={handleSelectedChange}
-              pagination
-            />
-          </div>
-          <hr/>
-          <div className="row mb-3 ml-3" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div style={{ display: "flex", gap: "10px" }}>
-              <button
-                className="disable-button"
-                style={{ height: "38px" }}
-                onClick={() => disableUsers()}
-              >
-                Ignore Selected Users
-              </button>
-              <button
-                className="enable-button"
-                style={{ height: "38px" }}
-                onClick={() => null}
-              >
-                Accept Selected Users
-              </button>
-            </div>
+        <div className="d-flex flex-column">
+          <h3>User Stats:</h3>
+          <DataTable
+            columns={userStatsColumns}
+            data={mergedUserStats()}
+            customStyles={customStyles}
+            selectableRows
+            onSelectedRowsChange={handleSelectedChange}
+            highlightOnHover
+            sortIcon={<SvgIcon icon="downCaret" size="0.9rem" />}
+            pagination
+          />
+          <div className="qaqc-actions">
+            <button
+              className="btn-outlined-red"
+              onClick={() => disableUsers()}
+              type="button"
+            >
+              Ignore Selected Users
+            </button>
+            <button
+              className="btn-outlined-green"
+              onClick={() => null}
+              type="button"
+            >
+              Accept Selected Users
+            </button>
           </div>
         </div>
       )}
@@ -617,7 +617,7 @@ const UserStats = ({ userStats, analyzedPlots, isProjectAdmin, userName, plots, 
 function ProjectAOI() {
   return (
     <div className="d-flex flex-column h-100">
-      <h2 className="header px-0">Project AOI</h2>
+      <h2 className="header">Project AOI</h2>
       <div id="project-map" style={{ flex: 1 }} />
     </div>
   );
@@ -689,38 +689,30 @@ const RenderFileInput = ({ projectId, setProjectStats }) => {
     }
   };
   return (
-    <div className="mb-3">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <div className="qaqc-card qaqc-sot">
+      <div className="qaqc-sot-info">
+        <span className="qaqc-sot-title">Source of truth</span>
+        <span className="qaqc-sot-file">File: {file ? file.name : 'No file selected'}</span>
+      </div>
+      <div className="qaqc-sot-actions">
+        <a href="#" onClick={downloadFile}>
+          Download example source of truth file
+        </a>
         <label
-          className="btn btn-sm btn-block btn-outline-lightgreen btn-file py-0 text-nowrap"
+          className="btn-outlined-green"
           htmlFor="source-of-truth-file"
           id="custom-upload"
-          style={{ display: "flex", alignItems: "center", width: "fit-content" }}
         >
           Upload file
           <input
             accept={"application/json"}
+            className="d-none"
             defaultValue=""
             id="source-of-truth-file"
             onChange={handleFileChange}
-            style={{ display: "block" }}
             type="file"
           />
         </label>
-        <label className="ml-3 text-nowrap">File: {file ? file.name : 'No file selected'}</label>
-        
-        <div
-          style={{
-            margin: "0 20px",
-            borderLeft: "1px solid #ccc",
-            height: "40px",
-          }}
-        ></div>
-      </div>
-      <div style={{ display: "flex", justifyContent: "center", marginTop: "10px" }}>
-        <a href="#" onClick={downloadFile}>
-          Download example source of truth file
-        </a>
       </div>
     </div>
   );
@@ -728,37 +720,36 @@ const RenderFileInput = ({ projectId, setProjectStats }) => {
 
 const QaqcInformation = ({ children, activeTab, setActiveTab, setProjectStats, projectId }) => {
   return (
-    <>
-      <div className="d-flex flex-column h-100 fixed-width">
-        <h2 className="header px-0">QAQC Information</h2>
-        <RenderFileInput
-          projectId={projectId}
-          setProjectStats={setProjectStats}/>
-        <div>
-          <div className="tab-buttons">
-            {React.Children.map(children, (child, index) => (
-              <button
-                key={index}
-                className={activeTab === index ? 'active' : ''}
-                onClick={() => setActiveTab(index)}
-              >
-                {child.props.label}
-              </button>
-            ))}
-          </div>
-          <div className="tab-content fixed-width-content">
-            {React.Children.map(children, (child, index) => (
-              <div
-                key={index}
-                style={{ display: activeTab === index ? 'block' : 'none' }}
-              >
-                {child}
-              </div>
-            ))}
-          </div>
-        </div>
+    <div className="bg-lightgray col-7 qaqc-panel">
+      <h2 className="header">QAQC Information</h2>
+      <RenderFileInput
+        projectId={projectId}
+        setProjectStats={setProjectStats}/>
+      <div className="qaqc-tabs" role="tablist">
+        {React.Children.map(children, (child, index) => (
+          <button
+            key={index}
+            aria-selected={activeTab === index}
+            className={`qaqc-tab${activeTab === index ? " active" : ""}`}
+            onClick={() => setActiveTab(index)}
+            role="tab"
+            type="button"
+          >
+            {child.props.label}
+          </button>
+        ))}
       </div>
-    </>
+      {React.Children.map(children, (child, index) => (
+        <div
+          key={index}
+          className="qaqc-card"
+          role="tabpanel"
+          style={{ display: activeTab === index ? 'block' : 'none' }}
+        >
+          {child}
+        </div>
+      ))}
+    </div>
   );
 };
 
@@ -769,6 +760,19 @@ const Tab = ({ label, children }) => {
 export function pageInit(params, session) {
   ReactDOM.render(
     <NavigationBar userId={session.userId} userName={session.userName} version={session.versionDeployed}>
+      <BreadCrumbs
+        crumbs={[
+          {display: "Institution",
+           id: "institution",
+           query: ["institution", params.institutionId],
+           onClick:()=>{
+             window.location.assign(`/review-institution?institutionId=${params.institutionId}`);
+           }},
+          {display: "QAQC Dashboard",
+           id:"project",
+           query: ["project", params.projectId],
+           onClick:()=>{}}]}
+      />
       <ProjectDashboardQaqc institutionId={params.institutionId || "0"} projectId={params.projectId || "0"} userName={session.userName} />
     </NavigationBar>,
     document.getElementById("app")

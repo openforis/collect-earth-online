@@ -1,41 +1,16 @@
-import { defaultThemes } from "react-data-table-component";
-
 export const customStyles = {
-  header: {
-    style: {
-      minHeight: "60px",
-    },
-  },
-  headRow: {
-    style: {
-      borderTopStyle: "solid",
-      borderTopWidth: "1px",
-      borderTopColor: defaultThemes.default.divider.default,
-    },
-  },
   headCells: {
     style: {
-      "&:not(:last-of-type)": {
-	borderRightStyle: "solid",
-	borderRightWidth: "1px",
-	borderRightColor: defaultThemes.default.divider.default,
-      },
-    },
-	},
-  cells: {
-    style: {
-      "&:not(:last-of-type)": {
-	borderRightStyle: "solid",
-	borderRightWidth: "1px",
-	borderRightColor: defaultThemes.default.divider.default,
-      },
+      backgroundColor: "#f0f2f1",
+      fontWeight: 600,
+      fontSize: "0.9rem",
+      "& .rdt_TableCol_Sortable > div": { whiteSpace: "normal" },
     },
   },
-  table: {
+  rows: {
     style: {
-      maxHeight: "600px",
-      height: "600px",
-      overflowY: "auto",
+      minHeight: "48px",
+      "&:hover": { backgroundColor: "#f7f9f8" },
     },
   },
 };
@@ -69,7 +44,7 @@ export const projectStatsColumns =  [
   },
   {
     name: "Flagged",
-    selector: row => (row.num_flags ? row.numflags : "false"),
+    selector: row => (row.num_flags ? row.num_flags : "false"),
     sortable: true,
     reorder: true,
   },
@@ -107,11 +82,8 @@ export const plotConditionalRowStyles = [
   {
     when: row => row.disagreement,
     style: {
-      backgroundColor: "rgba(242, 38, 19, 0.9)",
-      color: "white",
-      "&:hover": {
-	cursor: "pointer",
-      },
+      boxShadow: "inset 4px 0 0 var(--Primary-Red)",
+      backgroundColor: "rgba(198, 40, 40, 0.06)",
     },
   },
 ];
@@ -121,17 +93,17 @@ const JsonCell = ({ row }) => {
     <div
       onClick={() => handleCopyToClipboard(row.answers)}
       style={{
-        maxWidth: "250px",
-        maxHeight: "50px",
+        width: 0,
+        flexGrow: 1,
         whiteSpace: "nowrap",
         overflow: "hidden",
         textOverflow: "ellipsis",
         cursor: "pointer",
-        color: "blue",
+        color: "var(--Navy-Teal)",
       }}
       title="Click to copy answers JSON"
     >
-      <pre style={{ display: "inline", margin: 0, whiteSpace: "pre-wrap" }}>
+      <pre style={{ display: "inline", margin: 0 }}>
         {row.answers}
       </pre>
     </div>
@@ -144,30 +116,36 @@ export const plotStatsColumns = [
     selector: row => row.visibleId,
     sortable: true,
     reorder: true,
+    minWidth: "120px",
   },
   {
     name: "Interpreter",
     selector: row => row.userEmail,
     sortable: true,
     reorder: true,
+    grow: 2,
+    minWidth: "180px",
   },
   {
-    name: "Flaggged",
+    name: "Flagged",
     selector: row => row.flagged ? row.flagged : "false",
     sortable: true,
     reorder: true,
+    minWidth: "110px",
   },
   {
     name: "Confidence",
     selector: row => row.confidence ? row.confidence : 100,
     sortable: true,
     reorder: true,
+    minWidth: "130px",
   },
   {
     name: "Answers",
     cell: row => <JsonCell row={row} />,
     sortable: false,
     reorder: false,
+    grow: 2,
   }
 ]
 
@@ -178,19 +156,23 @@ export const userStatsColumns = [
     selector: row => row.email,
     sortable: true,
     reorder: true,
+    grow: 2,
+    minWidth: "180px",
   },
   {
     name: "Analyzed",
     selector: row => row.analyzed,
     sortable: true,
     reorder: true,
+    minWidth: "115px",
   },
 
   {
-    name: "Flaggged",
+    name: "Flagged",
     selector: row => row.flagged ? row.flagged : 0,
     sortable: true,
     reorder: true,
+    minWidth: "110px",
   },
 
   {
@@ -198,11 +180,13 @@ export const userStatsColumns = [
     selector: row => row.analysisTime,
     sortable: true,
     reorder: true,
+    minWidth: "115px",
   },
   {
     name: "Total Disagreement",
     selector: row => row.disagreement ? row.disagreement : 0,
     sortable: true,
     reorder: true,
+    minWidth: "150px",
   },
 ]
