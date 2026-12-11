@@ -144,6 +144,8 @@ export const ProjectsTab = ({
   );
   
   const customStyles = {
+    responsiveWrapper: { style: { transform: "rotateX(180deg)" } },
+    tableWrapper: { style: { transform: "rotateX(180deg)" } },
     headCells: {
       style: {
         backgroundColor: "#f0f2f1",

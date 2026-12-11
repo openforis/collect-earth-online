@@ -1,7 +1,15 @@
 @import "./colors.css";
 
+.reviewInstitution {
+  --inst-sidebar-width: 22vw;
+}
+
+.reviewInstitution.sidebar-collapsed {
+  --inst-sidebar-width: 56px;
+}
+
 .inst-desc-container {
-  margin-left: 22vw;
+  margin-left: var(--inst-sidebar-width, 22vw);
   padding: 2rem 2rem 0 2rem;
   box-sizing: border-box;
 }
@@ -50,7 +58,7 @@
   top: var(--page-top);
   left: 0;
   bottom: 0;
-  width: 22vw;
+  width: var(--inst-sidebar-width, 22vw);
   background: var(--Primary-White);
   border-right: 1px solid var(--Primary-Light-Teal);
   box-sizing: border-box;
@@ -68,6 +76,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-right: auto;
+}
+
+.sidebar-tabs.collapsed .sidebar-header {
+  justify-content: center;
+  padding: 16px 0;
 }
 
 .icon-button {
@@ -122,6 +136,11 @@
   background-color: var(--Primary-Light-Teal);
 }
 
+.sidebar-tabs.collapsed .sidebar-tab {
+  justify-content: center;
+  padding: 10px 0;
+}
+
 .sidebar-tab-indicator {
   position: absolute;
   left: 0;
@@ -160,7 +179,7 @@
 }
 
 .tab-container {
-  margin-left: 22vw;
+  margin-left: var(--inst-sidebar-width, 22vw);
   padding: 2rem;
 }
 

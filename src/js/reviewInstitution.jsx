@@ -8,6 +8,7 @@ import Modal from "./components/Modal";
 import SvgIcon from "./components/svg/SvgIcon";
 import { LoadingModal, NavigationBar, BreadCrumbs } from "./components/PageComponents";
 import { KBtoBase64Length } from "./utils/generalUtils";
+import { getPreference, setPreference } from "./utils/preferences";
 import { ProjectsTab } from "./institution/ProjectsTab";
 import { ImageryTab } from "./institution/ImageryTab";
 import { UsersTab } from "./institution/UsersTab";
@@ -28,6 +29,14 @@ export const ReviewInstitution = ({ institutionId, userId }) => {
   const visibilityOrder = { platform: 0, private: 1, public: 2 };
   const isMember = state.usersList?.some((u) => u.id === userId);
   const showRequestMembership = userId > 0 && !isMember;
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => getPreference("institutionSidebarCollapsed") === "true"
+  );
+
+  const toggleSidebar = () => {
+    setPreference("institutionSidebarCollapsed", !sidebarCollapsed);
+    setSidebarCollapsed(!sidebarCollapsed);
+  };
 
 
   const showAlert = ({ title, body }) => {
@@ -435,8 +444,13 @@ export const ReviewInstitution = ({ institutionId, userId }) => {
   }, []);
 
   return (
-    <div className="reviewInstitution" style={{marginLeft: '100px'}}>
+    <div
+      className={`reviewInstitution${sidebarCollapsed ? " sidebar-collapsed" : ""}`}
+      style={{marginLeft: '100px'}}
+    >
       <SidebarTabs
+        collapsed={sidebarCollapsed}
+        onToggleCollapsed={toggleSidebar}
         tabs={[
           { id: "projects", label: "Projects", icon: "projects", badge: safeLength(state.projectList) },
           { id: "imagery", label: "Imagery", icon: "imagery", badge: safeLength(state.imageryList) },
@@ -537,6 +551,8 @@ export const SidebarTabs = ({
   institutionName,
   onUpdateInstitution,
   isAdmin,
+  collapsed = false,
+  onToggleCollapsed,
 }) => {
   const [showMenu, setShowMenu] = useState(false);
   const [showUpdateInstitution, setShowUpdateInstitution] = useState(false);
@@ -592,14 +608,16 @@ export const SidebarTabs = ({
 
 
   return (
-    <div className="sidebar-tabs" style={{left: '100px'}}>
+    <div className={`sidebar-tabs${collapsed ? " collapsed" : ""}`} style={{left: '100px'}}>
       <div className="sidebar-header">
-        <div className="sidebar-header-left">
-          <SvgIcon icon="folder" size="1.2rem" color="var(--Navy-Teal)"/>
-          <span className="sidebar-title">{institutionName}</span>
-        </div>
+        {!collapsed && (
+          <div className="sidebar-header-left">
+            <SvgIcon icon="folder" size="1.2rem" color="var(--Navy-Teal)"/>
+            <span className="sidebar-title">{institutionName}</span>
+          </div>
+        )}
 
-        {isAdmin && (
+        {isAdmin && !collapsed && (
           <div className="menu-container">
             <button
               onClick={() => setShowMenu((v) => !v)}
@@ -649,6 +667,21 @@ export const SidebarTabs = ({
             )}
           </div>
         )}
+
+        <button
+          className="icon-button sidebar-collapse-toggle"
+          onClick={onToggleCollapsed}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+        >
+          <SvgIcon
+            icon="chevronRight"
+            size="1.2rem"
+            color="var(--Navy-Teal)"
+            transform={collapsed ? undefined : "rotate(180deg)"}
+          />
+        </button>
       </div>
 
       {tabs.map((tab) => {
@@ -658,17 +691,21 @@ export const SidebarTabs = ({
             key={tab.id}
             className={`sidebar-tab ${isActive ? "active" : ""}`}
             onClick={() => onChange(tab.id)}
+            title={collapsed ? tab.label : undefined}
+            aria-label={collapsed ? tab.label : undefined}
           >
             {isActive && <div className="sidebar-tab-indicator" />}
 
             <div className="sidebar-tab-left">
               {tab.icon && <SvgIcon icon={tab.icon} size="1.2rem" />}
-              <span className={`sidebar-tab-label ${isActive ? "bold" : ""}`}>
-                {tab.label}
-              </span>
+              {!collapsed && (
+                <span className={`sidebar-tab-label ${isActive ? "bold" : ""}`}>
+                  {tab.label}
+                </span>
+              )}
             </div>
 
-            {tab.badge > 0 && (
+            {!collapsed && tab.badge > 0 && (
               <span className="sidebar-badge"
                     style={{backgroundColor:"var(--Navy-Teal)"}}>{tab.badge}</span>
             )}
