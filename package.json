@@ -82,7 +82,7 @@
     "@tanstack/react-table": "^8.10.0",
     "airbnb-prop-types": "^2.16.0",
     "deep-chat-react": "^2.5.1",
-    "highcharts": "^9.1.0",
+    "highcharts": "^11.4.9",
     "highcharts-react-official": "^3.0.0",
     "jotai": "^2.18.1",
     "lodash": "^4.17.20",
