@@ -205,7 +205,7 @@ export default function Highlights ({userId, userRole}) {
   }
   
   useEffect(()=>{
-    Promise.all([getImagery(), getInstitutions(), getProjects(), getBlogs()])
+    Promise.all([getImagery(), getInstitutions(), getProjects() /* , getBlogs() */])
       .catch((response) => {
         setAppState (prev => ({ ... prev, modal: {alert: {alertType: "Collection Alert", alertMessage: "Error retrieving the collection data. See console for details."}}}));
       })
@@ -213,11 +213,11 @@ export default function Highlights ({userId, userRole}) {
   }, []);
 
   const highlights = {
-    blogs: {
-      title: "Featured Blogs",
-      subtitle: "Read the latest stories, updates, and insights from the Collect Earth Online community.",
-      children: <Blogs blogs={appState.blogs}/>,
-      link: "http://collect.earth/blog"},
+    // blogs: {
+    //   title: "Featured Blogs",
+    //   subtitle: "Read the latest stories, updates, and insights from the Collect Earth Online community.",
+    //   children: <Blogs blogs={appState.blogs}/>,
+    //   link: "http://collect.earth/blog"},
     projects: {
       title: "Featured Projects",
       subtitle: "Browse active projects from institutions around the world.",
