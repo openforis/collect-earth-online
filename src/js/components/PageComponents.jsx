@@ -14,10 +14,7 @@ import "../../css/custom.css";
 
 import '../../css/navsidebar.css';
 
-// Keeps a CSS custom property on <html> equal to an element's rendered height, so
-// page layout can offset fixed bars with var(--x) instead of hardcoded pixels.
-// Returns a cleanup function. Use it directly from class components; function
-// components should use the useHeightAsCssVar hook below.
+// Keeps a CSS custom property on <html> equal to an element's rendered height.
 export function trackHeightAsCssVar(element, cssVar, { ignore } = {}) {
   if (!element) return () => {};
   const root = document.documentElement;
@@ -29,8 +26,6 @@ export function trackHeightAsCssVar(element, cssVar, { ignore } = {}) {
     const previous = getComputedStyle(root).getPropertyValue(cssVar).trim();
     if (next === previous) return;
     root.style.setProperty(cssVar, next);
-    // OpenLayers (v6) only re-measures its maps on window resize, so announce the
-    // layout change. Deferred a frame to stay out of React's commit phase.
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   };
@@ -347,10 +342,10 @@ export function NavTopBar ({version, userName, userId, children}) {
           <ul className="navbar-nav mr-auto">
             {[
               { page: "CEO", link: "/home" },
-              { page: "Home", link: "https://collect.earth/" },
-              { page: "About", link: "https://collect.earth/about/" },
-              { page: "Support", link: "https://collect.earth/ceo-guides" },
-              { page: "Blog", link: "https://collect.earth/blog" },
+              // { page: "Home", link: "https://collect.earth/" },
+              // { page: "About", link: "https://collect.earth/about/" },
+              // { page: "Support", link: "https://collect.earth/ceo-guides" },
+              // { page: "Blog", link: "https://collect.earth/blog" },
             ].map(({ page, link }) => (
               <li
                 key={page}
