@@ -5,6 +5,8 @@
             [triangulum.response :refer [data-response]]))
 
 
+(defn- parse-xml [s] (xml/parse-str s :support-dtd false :supporting-external-entities false))
+
 (defn- get-xml-items [xml] (filter (fn [{tag :tag}] (= tag :item)) xml))
  
 (defn- format-xml-item [{xml-item :content}]
@@ -22,7 +24,7 @@
   (let [url   (get-config :blog :url)
         limit 7
         blogs (->> url client/get
-                   :body xml/parse-str
+                   :body parse-xml
                    :content first :content
                    get-xml-items
                    (map format-xml-item))]
