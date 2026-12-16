@@ -302,7 +302,9 @@
     (when-not (.isFile file)
       (throw (report/fatal (str "This is not a Collect Earth project: " survey-file-name " was not found."))))
     (try
-      (parse-survey (xml/parse-str (slurp file :encoding "UTF-8")))
+      (parse-survey (xml/parse-str (slurp file :encoding "UTF-8")
+                                   :support-dtd false
+                                   :supporting-external-entities false))
       (catch XMLStreamException e
         (throw (report/fatal (str survey-file-name " is not valid XML: " (ex-message e))))))))
 

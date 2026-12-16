@@ -235,8 +235,14 @@ RETURNS TABLE (
   FROM imagery
   WHERE archived = FALSE
     AND (
-      institution_rid = _institution_id
-      OR visibility = 'platform'
+      visibility = 'platform'
+      OR (
+        institution_rid = _institution_id
+        AND (
+          visibility <> 'private'
+          OR is_institution_member(_user_id, _institution_id)
+        )
+      )
     )
   ORDER BY imagery_uid;
 $$ LANGUAGE SQL;
@@ -255,13 +261,6 @@ RETURNS SETOF imagery_return AS $$
       imagery_rid AS basemap_imagery_id
     FROM projects
     WHERE project_uid = _project_id
-  ),
-  user_is_in_institution AS (
-    SELECT EXISTS (
-      SELECT 1
-      FROM get_all_users_by_institution_id((SELECT institution_rid FROM project_info))
-      WHERE user_id = _user_id
-    ) AS is_member
   )
 
   SELECT DISTINCT
@@ -281,9 +280,8 @@ RETURNS SETOF imagery_return AS $$
     OR i.imagery_uid = proj.basemap_imagery_id
   WHERE i.archived = FALSE
     AND (
-      _user_id = 1
-      OR (SELECT is_member FROM user_is_in_institution)
-      OR i.visibility IN ('public', 'platform')
+      i.visibility IN ('public', 'platform')
+      OR is_institution_member(_user_id, i.institution_rid)
     )
   ORDER BY i.imagery_uid
 $$ LANGUAGE SQL;
@@ -307,8 +305,13 @@ CREATE OR REPLACE FUNCTION insert_project_imagery(_project_id integer, _imagery_
 
     INSERT INTO project_imagery
         (project_rid, imagery_rid)
-    VALUES
-        (_project_id, _imagery_id)
+    SELECT p.project_uid, i.imagery_uid
+    FROM projects p
+    INNER JOIN imagery i
+        ON i.imagery_uid = _imagery_id
+    WHERE p.project_uid = _project_id
+        AND (i.institution_rid = p.institution_rid
+            OR i.visibility IN ('public', 'platform'))
     RETURNING project_imagery_uid
 
 $$ LANGUAGE SQL;
@@ -318,13 +321,12 @@ CREATE OR REPLACE FUNCTION add_all_institution_imagery(_project_id integer)
 
     INSERT INTO project_imagery
         (project_rid, imagery_rid)
-    SELECT _project_id, imagery_id
-    FROM select_imagery_by_institution(
-        (SELECT institution_rid
-         FROM projects
-         WHERE project_uid = _project_id),
-        1
-    )
+    SELECT p.project_uid, i.imagery_uid
+    FROM projects p
+    INNER JOIN imagery i
+        ON i.archived = FALSE
+        AND (i.institution_rid = p.institution_rid OR i.visibility = 'platform')
+    WHERE p.project_uid = _project_id
     ON CONFLICT DO NOTHING
 
 $$ LANGUAGE SQL;

@@ -20,6 +20,21 @@ CREATE OR REPLACE FUNCTION is_institution_admin(_user_id integer, _institution_i
 
 $$ LANGUAGE SQL;
 
+-- Check if user is admin or member of institution
+CREATE OR REPLACE FUNCTION is_institution_member(_user_id integer, _institution_id integer)
+ RETURNS boolean AS $$
+
+    SELECT count(1) > 0
+    FROM institution_users as iu
+    INNER JOIN institutions as i
+        ON institution_rid = institution_uid
+    WHERE iu.user_rid = _user_id
+        AND institution_rid = _institution_id
+        AND role_rid IN (1, 2)
+        AND archived = FALSE
+
+$$ LANGUAGE SQL;
+
 -- Check if user has collection rights (read rights) for the project
 CREATE OR REPLACE FUNCTION can_user_collect_project(_user_id integer, _project_id integer)
  RETURNS boolean AS $$
