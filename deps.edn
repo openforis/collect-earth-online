@@ -1,10 +1,11 @@
+
 {:paths ["src/clj" "resources" "dist"]
 
  :deps {clj-http/clj-http        {:mvn/version "3.10.3"}
         clj-python/libpython-clj {:mvn/version "2.025"}
         io.sentry/sentry-clj     {:mvn/version "7.11.216"}
         metosin/malli            {:mvn/version "0.18.0"}
-        org.clojure/clojure      {:mvn/version "1.11.1"}
+        org.clojure/clojure      {:mvn/version "1.11.4"}
         org.flatland/ordered     {:mvn/version "1.15.11"}
         org.clojure/data.json    {:mvn/version "1.0.0"}
         org.clojure/data.csv     {:mvn/version "1.0.1"}
@@ -12,7 +13,10 @@
         ;; com.google.cloud/google-cloud-pubsub {:mvn/version "1.141.4"}
         jonotin/jonotin          {:mvn/version "0.5.0"}
         org.clojure/data.xml     {:mvn/version "0.0.8"}
-        ring/ring                {:mvn/version "1.8.2"}        
+        ring/ring                {:mvn/version "1.10.0"}
+        commons-fileupload/commons-fileupload {:mvn/version "1.6.0"}
+        org.eclipse.jetty/jetty-server        {:mvn/version "9.4.58.v20250814"}
+        org.postgresql/postgresql             {:mvn/version "42.6.2"}
         sig-gis/triangulum       {:git/url "https://github.com/sig-gis/triangulum"
                                   :git/sha "3d41dab63e1bc8ebe046f64db44ae3df986f5bdf"}}
 
