@@ -124,7 +124,9 @@ CREATE TYPE collection_return AS (
     user_id            integer,
     email              text,
     used_kml           boolean,
-    used_geodash       boolean
+    used_geodash       boolean,
+    user_plot_id       integer,
+    admin_review       boolean
 );
 
 -- This return type is so the collection functions match return types.
@@ -162,7 +164,9 @@ CREATE OR REPLACE FUNCTION select_unanalyzed_plots(_project_id integer, _user_id
         pa.user_rid,
         u.email,
         up.used_kml,
-        up.used_geodash
+        up.used_geodash,
+        NULL::integer,
+        NULL::boolean
     FROM plots
     LEFT JOIN plot_assignments pa
         ON plot_uid = pa.plot_rid
@@ -198,15 +202,17 @@ CREATE OR REPLACE FUNCTION select_analyzed_plots(_project_id integer, _user_id i
         u.user_uid,
         u.email,
         up.used_kml,
-        up.used_geodash
+        up.used_geodash,
+        up.user_plot_uid,
+        up.admin_review
     FROM plots
     INNER JOIN user_plots up
         ON plot_uid = plot_rid
     INNER JOIN users u
         ON u.user_uid = up.user_rid
     WHERE project_rid = _project_id
-        AND (up.user_rid = _user_id OR _review_mode)
-    ORDER BY visible_id ASC
+        AND ((up.user_rid = _user_id AND up.admin_review IS NOT TRUE) OR _review_mode)
+    ORDER BY visible_id ASC, up.user_plot_uid ASC
 
 $$ LANGUAGE SQL;
 
@@ -224,7 +230,9 @@ CREATE OR REPLACE FUNCTION select_flagged_plots(_project_id integer, _user_id in
         u.user_uid,
         u.email,
         up.used_kml,
-        up.used_geodash
+        up.used_geodash,
+        up.user_plot_uid,
+        up.admin_review
 
     FROM plots
     LEFT JOIN user_plots up
@@ -232,9 +240,9 @@ CREATE OR REPLACE FUNCTION select_flagged_plots(_project_id integer, _user_id in
     INNER JOIN users u
         ON u.user_uid = up.user_rid
     WHERE project_rid = _project_id
-        AND (up.user_rid = _user_id OR _review_mode)
+        AND ((up.user_rid = _user_id AND up.admin_review IS NOT TRUE) OR _review_mode)
         AND flagged = TRUE
-    ORDER BY visible_id ASC
+    ORDER BY visible_id ASC, up.user_plot_uid ASC
 
 $$ LANGUAGE SQL;
 
@@ -256,16 +264,18 @@ CREATE OR REPLACE FUNCTION select_confidence_plots(
         u.user_uid,
         u.email,
         up.used_kml,
-        up.used_geodash
+        up.used_geodash,
+        up.user_plot_uid,
+        up.admin_review
     FROM plots
     INNER JOIN user_plots up
         ON plot_uid = plot_rid
     INNER JOIN users u
         ON u.user_uid = up.user_rid
     WHERE project_rid = _project_id
-        AND (up.user_rid = _user_id OR _review_mode)
+        AND ((up.user_rid = _user_id AND up.admin_review IS NOT TRUE) OR _review_mode)
         AND confidence <= _threshold
-    ORDER BY visible_id ASC
+    ORDER BY visible_id ASC, up.user_plot_uid ASC
 
 $$ LANGUAGE SQL;
 
@@ -291,7 +301,9 @@ CREATE OR REPLACE FUNCTION select_qaqc_plots(_project_id integer)
         u.user_uid,
         u.email,
         up.used_kml,
-        up.used_geodash
+        up.used_geodash,
+        up.user_plot_uid,
+        up.admin_review
     FROM plots
     INNER JOIN assigned_count ac
         ON plot_uid = ac.plot_rid
@@ -301,7 +313,7 @@ CREATE OR REPLACE FUNCTION select_qaqc_plots(_project_id integer)
         ON u.user_uid = up.user_rid
     WHERE project_rid = _project_id
         AND ac.users > 1
-    ORDER BY visible_id ASC
+    ORDER BY visible_id ASC, up.user_plot_uid ASC
 
 $$ LANGUAGE SQL;
 
@@ -320,7 +332,9 @@ SELECT p.plot_uid,
         pa.user_rid,
         u.email,
         up.used_kml,
-        up.used_geodash
+        up.used_geodash,
+        NULL::integer,
+        NULL::boolean
 
     FROM geoai_cache gc
     CROSS JOIN unnest (gc.similar_plots) WITH ORDINALITY AS elem(plot_uid, ord)
@@ -464,6 +478,27 @@ CREATE OR REPLACE FUNCTION select_plot_samples(_plot_id integer, _user_id intege
 
 $$ LANGUAGE SQL;
 
+CREATE OR REPLACE FUNCTION select_user_plot_samples(_plot_id integer, _user_plot_id integer)
+ RETURNS table (
+    sample_id     integer,
+    visible_id    integer,
+    sample_geom   text,
+    saved_answers jsonb
+ ) AS $$
+
+    SELECT
+        sample_uid,
+        visible_id,
+        ST_AsGeoJSON(sample_geom) AS sample_geom,
+        coalesce(sv.saved_answers, '{}')
+    FROM samples s
+    LEFT JOIN sample_values sv
+        ON sv.sample_rid = s.sample_uid
+        AND sv.user_plot_rid = _user_plot_id
+    WHERE s.plot_rid = _plot_id
+
+$$ LANGUAGE SQL;
+
 -- Select samples for a plot.
 CREATE OR REPLACE FUNCTION select_qaqc_plot_samples(_plot_id integer)
  RETURNS table (
@@ -514,6 +549,7 @@ CREATE OR REPLACE FUNCTION flag_plot(
         FROM user_plots
         WHERE user_rid = _user_id
           AND plot_rid = _plot_id
+          AND admin_review IS NOT TRUE
         LIMIT 1
     )
       AND plot_in_project(_plot_id, _project_id);
@@ -521,6 +557,7 @@ CREATE OR REPLACE FUNCTION flag_plot(
     DELETE FROM user_plots
     WHERE user_rid = _user_id
       AND plot_rid = _plot_id
+      AND admin_review IS NOT TRUE
       AND plot_in_project(_plot_id, _project_id);
 
     INSERT INTO user_plots (
@@ -551,7 +588,7 @@ CREATE OR REPLACE FUNCTION upsert_user_samples(
         SELECT _user_plot_id AS user_plot_uid, nsv.sample_id, iv.imagery_id, iv.imagery_attributes::jsonb, nsv.value
         FROM samples AS s
         INNER JOIN new_sample_values as nsv ON sample_uid = nsv.sample_id
-        INNER JOIN image_values as iv ON sample_uid = iv.sample_id
+        LEFT JOIN image_values as iv ON sample_uid = iv.sample_id
         WHERE s.plot_rid = _plot_id
     )
 
@@ -615,6 +652,17 @@ RETURNS integer AS $$
   WHERE plot_rid = _plot_id
     AND user_rid = _user_id
     AND admin_review IS NOT TRUE
+
+$$ LANGUAGE SQL;
+
+CREATE OR REPLACE FUNCTION get_admin_review_plot(_plot_id integer, _user_id integer)
+RETURNS integer AS $$
+  SELECT user_plot_uid FROM user_plots
+  WHERE plot_rid = _plot_id
+    AND user_rid = _user_id
+    AND admin_review IS TRUE
+  ORDER BY collection_time DESC NULLS LAST, user_plot_uid DESC
+  LIMIT 1
 
 $$ LANGUAGE SQL;
 

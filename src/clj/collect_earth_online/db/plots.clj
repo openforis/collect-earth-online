@@ -220,13 +220,19 @@
   (unlock-plots (:userId session -1))
   (data-response ""))
 
-(defn- prepare-samples-array [plot-id user-id]
+(defn- rows->samples [rows]
   (mapv (fn [{:keys [sample_id sample_geom saved_answers visible_id]}]
           {:id           sample_id
            :sampleGeom   sample_geom
            :savedAnswers (tc/jsonb->clj saved_answers)
            :visibleId    visible_id})
-        (call-sql "select_plot_samples" {:log? false} plot-id user-id)))
+        rows))
+
+(defn- prepare-samples-array [plot-id user-id]
+  (rows->samples (call-sql "select_plot_samples" {:log? false} plot-id user-id)))
+
+(defn- prepare-user-plot-samples [plot-id user-plot-id]
+  (rows->samples (call-sql "select_user_plot_samples" {:log? false} plot-id user-plot-id)))
 
 (defn- build-collection-plot [plot-info user-uid review-mode? project-type]
   (let [{:keys [plot_id
@@ -240,10 +246,14 @@
                 extra_plot_info
                 visible_id
                 user_id
-                email]} plot-info
-        samples (prepare-samples-array plot_id (if (and review-mode? user_id (pos? user_id))
-                                                 user_id
-                                                 user-uid))]
+                email
+                user_plot_id
+                admin_review]} plot-info
+        samples (if (and review-mode? user_plot_id)
+                  (prepare-user-plot-samples plot_id user_plot_id)
+                  (prepare-samples-array plot_id (if (and review-mode? user_id (pos? user_id))
+                                                   user_id
+                                                   user-uid)))]
     {:id                plot_id
      :flagged           flagged
      :flaggedReason     (or flagged_reason "")
@@ -258,7 +268,14 @@
                           (take 1 (filter (fn [s] (= 1 (:visibleId s))) samples))
                           samples)
      :userId            user_id
-     :email             email}))
+     :email             email
+     :userPlotId        user_plot_id
+     :adminReview       (boolean admin_review)}))
+
+(defn- own-review-first
+  "Puts the admin's own review record first so it opens by default."
+  [user-id plots-info]
+  (sort-by #(not (and (:admin_review %) (= (:user_id %) user-id))) plots-info))
 
 (defn get-correct-plot-navigation
   [project-id user-id current-user-id review-mode? navigation-mode project-type threshold reference-plot-id]
@@ -364,7 +381,8 @@
                     (:plot_id (first plots-info))
                     user-id
                     (time-plus-five-min)))
-        (data-response (map #(build-collection-plot % user-id review-mode? project-type) plots-info))
+        (data-response (map #(build-collection-plot % user-id review-mode? project-type)
+                            (cond->> plots-info review-mode? (own-review-first user-id))))
         (catch Exception _e
           (data-response "Unable to get the requested plot.  Please try again.")))
       (data-response "not-found"))))
@@ -379,14 +397,14 @@
    imagery-ids review-mode? project-type
    used-kml used-geodash]
   (if user-plot
-    (if (or  review-mode?
+    (if (and (not review-mode?)
              (= project-type "simplified"))
       (call-sql "insert_user_plot"
                 plot-id
                 user-id
                 confidence
                 confidence-comment
-                (when-not review-mode? (Timestamp. collection-start))
+                (Timestamp. collection-start)
                 imagery-ids
                 used-kml
                 used-geodash
@@ -404,7 +422,7 @@
               user-id
               confidence
               confidence-comment
-              (when-not review-mode? (Timestamp. collection-start))
+              (Timestamp. collection-start)
               imagery-ids
               used-kml
               used-geodash
@@ -416,11 +434,10 @@
   [{:keys [params session]}]
   (let [project-id         (tc/val->int (:projectId params))
         plot-id            (tc/val->int (:plotId params))
-        session-user-id    (:userId session -1)
-        current-user-id    (tc/val->int (:currentUserId params -1))
+        user-id            (:userId session -1)
         review-mode?       (and (tc/val->bool (:inReviewMode params))
-                                (pos? current-user-id)
-                                (is-proj-admin? session-user-id project-id nil))
+                                (pos? user-id)
+                                (is-proj-admin? user-id project-id nil))
         confidence         (tc/val->int (:confidence params 100))
         confidence-comment (or (:confidenceComment params) "")
         collection-start   (tc/val->long (:collectionStart params))
@@ -430,30 +447,32 @@
         project-type       (:projectType params)
         used-kml           (:usedKML params)
         used-geodash       (:usedGeodash params)
-        user-id            (if review-mode? current-user-id session-user-id)
+
         imagery-ids        (tc/clj->jsonb (:imageryIds params))
         ;; Creates drawn samples (no visibleId), once each.
+        translate-ids
+        (fn [acc {:keys [id visibleId sampleGeom]}]
+          (if visibleId
+            acc
+            (let [geom      (tc/json->jsonb sampleGeom)
+                  sample-id (or (sql-primitive (call-sql "select_plot_sample_by_geom"
+                                                         {:log? false}
+                                                         plot-id
+                                                         geom))
+                                (sql-primitive (call-sql "create_project_plot_sample"
+                                                         {:log? false}
+                                                         project-id
+                                                         plot-id
+                                                         geom)))]
+              (assoc acc (str id) (str sample-id)))))
         id-translation     (when new-plot-samples
                              (when (and (not review-mode?)
                                         (= project-type "regular"))
                                (call-sql "delete_user_plot_by_plot" project-id plot-id user-id))
-                             (reduce (fn [acc {:keys [id visibleId sampleGeom]}]
-                                       (if visibleId
-                                         acc
-                                         (let [geom      (tc/json->jsonb sampleGeom)
-                                               sample-id (or (sql-primitive (call-sql "select_plot_sample_by_geom"
-                                                                                      {:log? false}
-                                                                                      plot-id
-                                                                                      geom))
-                                                             (sql-primitive (call-sql "create_project_plot_sample"
-                                                                                      {:log? false}
-                                                                                      project-id
-                                                                                      plot-id
-                                                                                      geom)))]
-                                           (assoc acc (str id) (str sample-id)))))
-                                     {}
-                                     new-plot-samples))
-        user-plot         (sql-primitive (call-sql "get_user_plot" plot-id user-id))]
+                             (reduce translate-ids {} new-plot-samples))
+        user-plot         (sql-primitive (call-sql (if review-mode? "get_admin_review_plot" "get_user_plot")
+                                                   plot-id
+                                                   user-id))]
     (if (some seq (vals user-samples))
       (let [user-plot-id (sql-primitive
                           (upsert-user-plots user-plot
@@ -469,6 +488,7 @@
                                              project-type
                                              used-kml
                                              used-geodash))]
+        
         (call-sql "upsert_user_samples"
                   user-plot-id
                   plot-id

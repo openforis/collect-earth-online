@@ -993,7 +993,8 @@ CREATE OR REPLACE FUNCTION dump_project_plot_data(_project_id integer)
     samples                    text,
     common_securewatch_date    text,
     total_securewatch_dates    integer,
-    extra_plot_info            json
+    extra_plot_info            json,
+    admin_review               boolean
  ) AS $$
 
     SELECT pl.visible_id,
@@ -1019,7 +1020,8 @@ CREATE OR REPLACE FUNCTION dump_project_plot_data(_project_id integer)
         )) AS samples,
         MODE() WITHIN GROUP (ORDER BY imagery_attributes->>'imagerySecureWatchDate') AS common_securewatch_date,
         COUNT(DISTINCT(imagery_attributes->>'imagerySecureWatchDate'))::int AS total_securewatch_dates,
-        extra_plot_info
+        extra_plot_info,
+        up.admin_review
     FROM projects p
     INNER JOIN plots pl
         ON project_uid = pl.project_rid
@@ -1133,6 +1135,7 @@ RETURNS TABLE (
         sample_internal_id    integer,
         used_kml              boolean,
         used_geodash          boolean,
+        admin_review          boolean,
         guest_usernames       jsonb
 ) AS $$
 
@@ -1159,7 +1162,8 @@ WITH guest_users AS (
         extra_sample_info,
         s.sample_uid,
         up.used_kml,
-        up.used_geodash
+        up.used_geodash,
+        up.admin_review
     FROM plots pl
     INNER JOIN samples s ON s.plot_rid = pl.plot_uid
     INNER JOIN user_plots up ON up.plot_rid = pl.plot_uid
@@ -1186,7 +1190,8 @@ WITH guest_users AS (
         extra_sample_info,
         s.sample_uid,
         up.used_kml,
-        up.used_geodash
+        up.used_geodash,
+        up.admin_review
     FROM plots pl
     LEFT JOIN samples s ON s.plot_rid = pl.plot_uid
     LEFT JOIN user_plots up ON up.plot_rid = pl.plot_uid
@@ -1201,7 +1206,7 @@ SELECT * FROM (
            (SELECT guest_usernames FROM guest_users) AS guest_usernames
     FROM simplified_query WHERE _type = 'simplified'
     UNION ALL
-    SELECT *, NULL FROM regular_query WHERE _type = 'regular'
+    SELECT *, NULL AS guest_usernames FROM regular_query WHERE _type = 'regular'
 ) AS final_result
 
 $$ LANGUAGE SQL;
